@@ -138,6 +138,20 @@ window.__kulutusvahtiWindows={};
 const ALARM_STORAGE_KEY='kulutusvahtiAlarm';
 function readAlarmState(){try{return JSON.parse(localStorage.getItem(ALARM_STORAGE_KEY))||{enabled:false,leadMinutes:15,window:null};}catch(e){return {enabled:false,leadMinutes:15,window:null};}}
 function saveAlarmState(state){try{localStorage.setItem(ALARM_STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+function alarmIsEnabled(){return !!readAlarmState().enabled;}
+function persistOptimizerSettings(){
+ if(!alarmIsEnabled())return;
+ try{
+  localStorage.setItem('kulutusvahtiStartDate',selectedStartDate);
+  localStorage.setItem('kulutusvahtiDeadlineDate',selectedDeadlineDate);
+  localStorage.setItem('kulutusvahtiStartTime',$('startTime').value);
+  localStorage.setItem('kulutusvahtiDeadlineTime',$('deadline').value);
+  localStorage.setItem('kulutusvahtiDuration',$('duration').value);
+ }catch(e){}
+}
+function clearOptimizerSettings(){
+ try{['kulutusvahtiStartDate','kulutusvahtiDeadlineDate','kulutusvahtiStartTime','kulutusvahtiDeadlineTime','kulutusvahtiDuration'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+}
 function alarmOptionMarkup(key){return '<button type="button" class="alarm-select" data-alarm-option="'+key+'">Valitse tämä hälytykseen</button>';}
 function syncAlarmToNative(state){
  const payload={enabled:!!state.enabled,leadMinutes:Number(state.leadMinutes)||15,window:state.window||null};
@@ -195,7 +209,9 @@ function shiftIsoDate(iso,days){
 function initializeDeadlineDate(){
  const today=isoDateFromParts(helsinkiDateParts(new Date()));
  let savedDeadline=null,savedStart=null;
- try{savedDeadline=localStorage.getItem('kulutusvahtiDeadlineDate');savedStart=localStorage.getItem('kulutusvahtiStartDate');}catch(e){}
+ if(alarmIsEnabled()){
+  try{savedDeadline=localStorage.getItem('kulutusvahtiDeadlineDate');savedStart=localStorage.getItem('kulutusvahtiStartDate');}catch(e){}
+ }
  selectedDeadlineDate=savedDeadline&&/^\d{4}-\d{2}-\d{2}$/.test(savedDeadline)&&savedDeadline>=today?savedDeadline:today;
  selectedStartDate=savedStart&&/^\d{4}-\d{2}-\d{2}$/.test(savedStart)&&savedStart>=today?savedStart:today;
  updateDeadlineDayChoice();updateStartDayChoice();
@@ -204,7 +220,7 @@ function updateDeadlineDayChoice(){
  const today=isoDateFromParts(helsinkiDateParts(new Date()));
  // Vanhentunut "tänään"-valinta siirtyy uuden päivän puolelle keskiyöllä.
  if(!selectedDeadlineDate||selectedDeadlineDate<today)selectedDeadlineDate=today;
- try{localStorage.setItem('kulutusvahtiDeadlineDate',selectedDeadlineDate);}catch(e){}
+ if(alarmIsEnabled())try{localStorage.setItem('kulutusvahtiDeadlineDate',selectedDeadlineDate);}catch(e){}
  const isToday=selectedDeadlineDate===today;
  const isTomorrow=selectedDeadlineDate===shiftIsoDate(today,1);
  $('deadlineToday').classList.toggle('active',isToday);
@@ -216,7 +232,7 @@ function updateDeadlineDayChoice(){
 function updateStartDayChoice(){
  const today=isoDateFromParts(helsinkiDateParts(new Date()));
  if(!selectedStartDate||selectedStartDate<today)selectedStartDate=today;
- try{localStorage.setItem('kulutusvahtiStartDate',selectedStartDate);}catch(e){}
+ if(alarmIsEnabled())try{localStorage.setItem('kulutusvahtiStartDate',selectedStartDate);}catch(e){}
  const isToday=selectedStartDate===today;
  $('startToday').classList.toggle('active',isToday);
  $('startToday').setAttribute('aria-pressed',String(isToday));
@@ -244,7 +260,7 @@ function initializeStartTime(){
  const now=new Date(),date=helsinkiDateParts(now),time=helsinkiTimeParts(now);
  const today=isoDateFromParts(date);
  let savedTime=null;
- try{savedTime=localStorage.getItem('kulutusvahtiStartTime');}catch(e){}
+ if(alarmIsEnabled())try{savedTime=localStorage.getItem('kulutusvahtiStartTime');}catch(e){}
  let value=savedTime&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(savedTime)?savedTime:null;
  if(!value){
   let total=Number(time.hour)*60+Number(time.minute);
@@ -262,18 +278,20 @@ function initializeStartTime(){
    $('startTime').value=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
   }
  }
- try{localStorage.setItem('kulutusvahtiStartTime',$('startTime').value);}catch(e){}
+ if(alarmIsEnabled())try{localStorage.setItem('kulutusvahtiStartTime',$('startTime').value);}catch(e){}
  updateStartDayChoice();
 }
 initializeStartTime();
-try{
- const savedDuration=Number(localStorage.getItem('kulutusvahtiDuration'));
- if(Number.isInteger(savedDuration)&&savedDuration>=15&&savedDuration<=360&&savedDuration%15===0)$('duration').value=String(savedDuration);
-}catch(e){}
-try{
- const savedDeadlineTime=localStorage.getItem('kulutusvahtiDeadlineTime');
- if(savedDeadlineTime&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(savedDeadlineTime))$('deadline').value=savedDeadlineTime;
-}catch(e){}
+if(alarmIsEnabled()){
+ try{
+  const savedDuration=Number(localStorage.getItem('kulutusvahtiDuration'));
+  if(Number.isInteger(savedDuration)&&savedDuration>=15&&savedDuration<=360&&savedDuration%15===0)$('duration').value=String(savedDuration);
+ }catch(e){}
+ try{
+  const savedDeadlineTime=localStorage.getItem('kulutusvahtiDeadlineTime');
+  if(savedDeadlineTime&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(savedDeadlineTime))$('deadline').value=savedDeadlineTime;
+ }catch(e){}
+}
 function findCheapestWindow(future,minutes,startTime,deadline,maxAverage=Infinity){
  const slots=minutes/15;
  let best=null;
@@ -376,27 +394,33 @@ document.addEventListener('click',event=>{
  if(!windowData){$('message').textContent='Aikaikkuna ei ole enää saatavilla. Päivitä hinta ja valitse uudelleen.';return;}
  const state=readAlarmState();state.window={key,...windowData};saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);
 });
-$('alarmEnabled').addEventListener('change',event=>{const state=readAlarmState();state.enabled=event.target.checked&&!!state.window;saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);});
+$('alarmEnabled').addEventListener('change',event=>{
+ const state=readAlarmState();
+ state.enabled=event.target.checked&&!!state.window;
+ if(state.enabled){persistOptimizerSettings();}
+ else{state.window=null;clearOptimizerSettings();}
+ saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);
+});
 document.querySelectorAll('[data-alarm-lead]').forEach(button=>button.addEventListener('click',()=>{const state=readAlarmState();state.leadMinutes=Number(button.dataset.alarmLead);saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);}));
 renderAlarmControls();
-$('duration').addEventListener('input',()=>{try{localStorage.setItem('kulutusvahtiDuration',$('duration').value);}catch(e){}renderBestWindow();});
-$('startTime').addEventListener('input',()=>{try{localStorage.setItem('kulutusvahtiStartTime',$('startTime').value);}catch(e){}renderBestWindow();});
-$('deadline').addEventListener('input',()=>{try{localStorage.setItem('kulutusvahtiDeadlineTime',$('deadline').value);}catch(e){}renderBestWindow();});
+$('duration').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
+$('startTime').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
+$('deadline').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
 $('startToday').addEventListener('click',()=>{
  selectedStartDate=isoDateFromParts(helsinkiDateParts(new Date()));
- updateStartDayChoice();renderBestWindow();
+ updateStartDayChoice();persistOptimizerSettings();renderBestWindow();
 });
 $('startTomorrow').addEventListener('click',()=>{
  selectedStartDate=shiftIsoDate(isoDateFromParts(helsinkiDateParts(new Date())),1);
- updateStartDayChoice();renderBestWindow();
+ updateStartDayChoice();persistOptimizerSettings();renderBestWindow();
 });
 $('deadlineToday').addEventListener('click',()=>{
  selectedDeadlineDate=isoDateFromParts(helsinkiDateParts(new Date()));
- updateDeadlineDayChoice();renderBestWindow();
+ updateDeadlineDayChoice();persistOptimizerSettings();renderBestWindow();
 });
 $('deadlineTomorrow').addEventListener('click',()=>{
  selectedDeadlineDate=shiftIsoDate(isoDateFromParts(helsinkiDateParts(new Date())),1);
- updateDeadlineDayChoice();renderBestWindow();
+ updateDeadlineDayChoice();persistOptimizerSettings();renderBestWindow();
 });
 // Päivitä päivävalinta keskiyöllä myös sovelluksen ollessa auki.
 setInterval(()=>{if(document.visibilityState==='visible'){updateDeadlineDayChoice();updateStartDayChoice();renderBestWindow();}},30000);
