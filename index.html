@@ -387,6 +387,32 @@ function renderBestWindow(){
  $('windowNote').textContent='Aikaikkunan tulee alkaa aikaisintaan '+startLabel+' ja valmistua viimeistään '+deadlineLabel+'. Vihreä lisäehdotus sallii valmistumisen 15 minuuttia myöhemmin, jos se on edullisempi.';
  renderAlarmControls();
 }
+
+function refreshExpiredAlarmWindow(){
+ const state=readAlarmState();
+ if(!state.enabled||!state.window)return;
+ const oldEnd=new Date(state.window.end).getTime();
+ if(!Number.isFinite(oldEnd)||oldEnd>Date.now())return;
+ const choices=window.__kulutusvahtiWindows||{};
+ const sameChoice=choices[state.window.key];
+ const replacement=sameChoice||choices.best||choices.alternative;
+ if(replacement&&new Date(replacement.end).getTime()>Date.now()){
+  const key=sameChoice?state.window.key:(choices.best?'best':'alternative');
+  state.window={key,...replacement};
+  saveAlarmState(state);
+  renderAlarmControls();
+  syncAlarmToNative(state);
+  $('message').textContent='Aiempi hälytysaikaikkuna oli jo mennyt. Hälytys siirrettiin uuteen aikaikkunaan.';
+ }else{
+  state.enabled=false;
+  state.window=null;
+  saveAlarmState(state);
+  renderAlarmControls();
+  syncAlarmToNative(state);
+  $('message').textContent='Aiempi hälytysaikaikkuna oli jo mennyt, eikä uutta sopivaa aikaikkunaa löytynyt. Hälytys poistettiin käytöstä.';
+ }
+}
+
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-alarm-option]');
  if(!button)return;
@@ -424,7 +450,7 @@ $('deadlineTomorrow').addEventListener('click',()=>{
  updateDeadlineDayChoice();persistOptimizerSettings();renderBestWindow();
 });
 // Päivitä päivävalinta keskiyöllä myös sovelluksen ollessa auki.
-setInterval(()=>{if(document.visibilityState==='visible'){updateDeadlineDayChoice();updateStartDayChoice();renderBestWindow();}},30000);
+setInterval(()=>{if(document.visibilityState==='visible'){updateDeadlineDayChoice();updateStartDayChoice();renderBestWindow();refreshExpiredAlarmWindow();}},30000);
 async function load(){
  if(loading)return;
  loading=true;
@@ -460,7 +486,7 @@ async function load(){
   const chosen=current||past[0];
   if(!chosen)throw Error('Voimassa olevaa tai aiempaa varttihintaa ei löytynyt.');
   const avg=monthRows.reduce((s,x)=>s+x.price,0)/monthRows.length,diff=chosen.price-avg;
-  availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();
+  availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();refreshExpiredAlarmWindow();
   const below=Math.abs(diff)<0.0001;
   $('current').innerHTML=fmt(chosen.price)+' <span class="unit">sis. ALV</span>';
   $('average').textContent=fmt(avg);
