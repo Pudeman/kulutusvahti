@@ -397,9 +397,10 @@ document.addEventListener('click',event=>{
 $('alarmEnabled').addEventListener('change',event=>{
  const state=readAlarmState();
  state.enabled=event.target.checked&&!!state.window;
- if(state.enabled){persistOptimizerSettings();}
- else{state.window=null;clearOptimizerSettings();}
- saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);
+ if(!state.enabled){state.window=null;clearOptimizerSettings();}
+ saveAlarmState(state);
+ if(state.enabled)persistOptimizerSettings();
+ renderAlarmControls();syncAlarmToNative(state);
 });
 document.querySelectorAll('[data-alarm-lead]').forEach(button=>button.addEventListener('click',()=>{const state=readAlarmState();state.leadMinutes=Number(button.dataset.alarmLead);saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);}));
 renderAlarmControls();
