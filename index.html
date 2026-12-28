@@ -25,6 +25,15 @@ h1{font-size:29px;margin:7px 0 4px}.sub{color:var(--muted);font-size:14px;margin
 button{border:0;border-radius:13px;padding:13px 16px;font-weight:700;font-size:15px;background:#dce8f8;color:#142033;width:100%;margin-top:12px}
 a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:center;padding:12px}
 .range-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.range-value{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#7eb8ff;margin:18px 0 8px}.deadline-setting{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding:13px 14px;background:#111c2a;border-radius:13px}.deadline-setting label{font-size:14px;color:var(--muted)}input[type=time],input[type=date]{background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px 10px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}.deadline-inputs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.deadline-inputs input[type=time]{width:105px}.day-choice{display:flex;gap:6px}.day-choice button{width:auto;margin:0;padding:9px 12px;border:1px solid #52647c;background:#26364b;color:#dce8f8;font-size:14px}.day-choice button.active{background:#dce8f8;color:#142033;border-color:#dce8f8}.result-box{background:#111c2a;border-radius:15px;padding:16px;margin-top:16px;border:1px solid transparent}.result-box.alternative-window{background:#202d40;border:1px solid #6b819e}.result-box.no-window{background:#3b2029;border:1px solid #f05d63;box-shadow:0 0 0 2px #f05d6333,0 0 18px #f05d6340;animation:warningPulse 2s ease-in-out infinite}.result-box.good-window{background:#173b31;border:1px solid #19b879;box-shadow:0 0 0 2px #19b87933,0 0 18px #19b87940;animation:successPulse 2s ease-in-out infinite}@keyframes successPulse{0%,100%{box-shadow:0 0 0 2px #19b87926,0 0 12px #19b87926}50%{box-shadow:0 0 0 3px #19b87970,0 0 22px #19b87960}}.result-time{font-size:22px;font-weight:800;margin:6px 0}.result-price{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.result-box small{color:var(--muted)}
+.alarm-select{width:auto;margin:14px 0 0;padding:10px 14px;background:#263b53;color:#e8f2ff;border:1px solid #6b819e;font-size:13px}
+.alarm-select.selected{background:#174936;border-color:var(--green);color:#9ff0cb}
+.alarm-card .alarm-toggle{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:700}
+.alarm-card input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.alarm-lead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
+.alarm-lead-options{display:flex;gap:7px}
+.alarm-lead-options button{width:auto;margin:0;padding:8px 13px;background:#26364b;color:#dce8f8;border:1px solid #52647c;font-size:13px}
+.alarm-lead-options button.active{background:#dce8f8;color:#142033;border-color:#dce8f8}
+.alarm-summary{margin-top:12px;padding:12px;background:#111c2a;border-radius:12px;color:var(--muted);font-size:13px;line-height:1.5}
 #message{font-size:13px;color:var(--muted);margin-top:10px}
 .chart-heading{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;gap:12px}
 .chart-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 8px;color:var(--muted);font-size:11px}
@@ -102,6 +111,15 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 <small>Haetaan halvinta sopivaa ajankohtaa…</small>
 </div>
 <div class="result-box alternative-window" id="alternativeWindow" hidden></div>
+<section class="card alarm-card" id="alarmCard">
+<strong>Hälytys</strong>
+<p class="note">Valitse ensin aikaikkuna hälytystä varten. Saat ilmoituksen 5, 10 tai 15 minuuttia ennen aikaikkunan alkua.</p>
+<div class="alarm-summary" id="alarmSummary">Et ole vielä valinnut aikaikkunaa hälytystä varten.</div>
+<label class="alarm-toggle"><input id="alarmEnabled" type="checkbox" disabled> <span>Anna hälytys</span></label>
+<div class="alarm-lead"><span>Ilmoitus ennen käynnistystä</span><div class="alarm-lead-options" role="group" aria-label="Hälytyksen ennakkoaika">
+<button type="button" data-alarm-lead="5">5 min</button><button type="button" data-alarm-lead="10">10 min</button><button type="button" data-alarm-lead="15" class="active">15 min</button>
+</div></div>
+</section>
 <p class="note" id="windowNote">Haku käyttää saatavilla olevia julkaistuja varttihintoja.</p>
 </section>
 <section class="card">
@@ -116,6 +134,23 @@ const BASE='https://public-data.volton.energy/v1/day-ahead-spot-fi/';
 const VAT=1.255, QUARTER=15*60*1000;
 const $=id=>document.getElementById(id);
 let availableRows=[],monthAverage=null,loading=false;
+window.__kulutusvahtiWindows={};
+const ALARM_STORAGE_KEY='kulutusvahtiAlarm';
+function readAlarmState(){try{return JSON.parse(localStorage.getItem(ALARM_STORAGE_KEY))||{enabled:false,leadMinutes:15,window:null};}catch(e){return {enabled:false,leadMinutes:15,window:null};}}
+function saveAlarmState(state){try{localStorage.setItem(ALARM_STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+function alarmOptionMarkup(key){return '<button type="button" class="alarm-select" data-alarm-option="'+key+'">Valitse tämä hälytykseen</button>';}
+function syncAlarmToNative(state){
+ const payload={enabled:!!state.enabled,leadMinutes:Number(state.leadMinutes)||15,window:state.window||null};
+ try{window.webkit?.messageHandlers?.kulutusvahtiAlarm?.postMessage(payload);window.dispatchEvent(new CustomEvent('kulutusvahtiAlarmChange',{detail:payload}));}catch(e){console.warn('Hälytyksen välitys iOS-sovellukselle ei onnistunut.',e);}
+}
+function renderAlarmControls(){
+ const state=readAlarmState(),toggle=$('alarmEnabled'),summary=$('alarmSummary');
+ toggle.disabled=!state.window;toggle.checked=!!state.enabled&&!!state.window;
+ document.querySelectorAll('[data-alarm-lead]').forEach(b=>b.classList.toggle('active',Number(b.dataset.alarmLead)===Number(state.leadMinutes||15)));
+ document.querySelectorAll('[data-alarm-option]').forEach(b=>{const chosen=!!state.window&&b.dataset.alarmOption===state.window.key;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen));b.textContent=chosen?'Valittu hälytykseen':'Valitse tämä hälytykseen';});
+ if(state.window)summary.innerHTML='<strong>'+(state.enabled?'Hälytys käytössä':'Valittu aikaikkuna')+'</strong><br>'+fiDateTime(new Date(state.window.start))+' – '+fiDateTime(new Date(state.window.end))+'<br>'+fmt(Number(state.window.average))+' · ilmoitus '+(state.leadMinutes||15)+' min ennen';
+ else summary.textContent='Et ole vielä valinnut aikaikkunaa hälytystä varten.';
+}
 const durationText=m=>m<60?m+' min':(Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''));
 const fiTime=d=>new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit'}).format(d);
 const fiDateTime=d=>new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);
@@ -269,6 +304,7 @@ function renderPriceChart(){
  $('chartCaption').textContent=rows.length+' julkaistua tulevaa varttia. Napauta pylvästä nähdäksesi tarkan hinnan ja ajankohdan.';
 }
 function renderBestWindow(){
+ window.__kulutusvahtiWindows={};
  const alternative=$('alternativeWindow');alternative.hidden=true;alternative.innerHTML='';
  if(monthAverage===null)return;
  const minutes=Number($('duration').value),startTime=getStartTime(),deadline=getDeadline();
@@ -286,26 +322,41 @@ function renderBestWindow(){
   alternative.hidden=false;
   if(cheapest){
    const delta=cheapest.average-monthAverage;
-   alternative.innerHTML='<div style="font-size:15px;font-weight:800;margin-bottom:8px">Halvin mahdollinen aikaikkuna annetuissa aikarajoissa</div><small>Kuukauden keskiarvon ylittäväkin aikaikkuna näytetään, jos se on näistä vaihtoehdoista edullisin.</small><div class="result-time">Käynnistä '+fiDateTime(cheapest.start)+'</div><div class="result-time">Valmis '+fiTime(cheapest.end)+'</div><div class="result-price">'+fmt(cheapest.average)+'</div><div class="note">'+durationText(minutes)+' · '+delta.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh '+(delta>=0?'yli':'alle')+' kuukauden keskiarvon</div>';
+   window.__kulutusvahtiWindows.alternative={start:cheapest.start.toISOString(),end:cheapest.end.toISOString(),average:cheapest.average};
+   alternative.innerHTML='<div style="font-size:15px;font-weight:800;margin-bottom:8px">Halvin mahdollinen aikaikkuna annetuissa aikarajoissa</div><small>Kuukauden keskiarvon ylittäväkin aikaikkuna näytetään, jos se on näistä vaihtoehdoista edullisin.</small><div class="result-time">Käynnistä '+fiDateTime(cheapest.start)+'</div><div class="result-time">Valmis '+fiTime(cheapest.end)+'</div><div class="result-price">'+fmt(cheapest.average)+'</div><div class="note">'+durationText(minutes)+' · '+delta.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh '+(delta>=0?'yli':'alle')+' kuukauden keskiarvon</div>'+alarmOptionMarkup('alternative');
   }else{
    alternative.innerHTML='<div style="font-size:15px;font-weight:800;margin-bottom:8px">Halvinta mahdollista aikaikkunaa ei löytynyt</div><div class="note">Annettujen aloitus- ja valmistumisrajojen sisällä ei ole saatavilla riittävän pitkää yhtäjaksoista hintajaksoa. Haku päivittyy, kun uusia varttihintoja julkaistaan.</div>';
   }
   $('windowNote').textContent='Molemmat haut käyttävät samaa aloitus- ja valmistumisrajaa: '+startLabel+' – '+deadlineLabel+'.';
+  renderAlarmControls();
   return;
  }
  const saving=monthAverage-best.average;
  $('bestWindow').className='result-box good-window';
- $('bestWindow').innerHTML='<div style="font-size:16px;font-weight:800;color:#63e6ad;margin-bottom:8px">✓ Sopiva aikaikkuna löytyi!</div><small class="green">Halvin kuukauden keskiarvon alittava aikaikkuna</small><div class="result-time">Käynnistä '+fiDateTime(best.start)+'</div><div class="result-time">Valmis '+fiTime(best.end)+'</div><div class="result-price green">'+fmt(best.average)+'</div><div class="note">'+durationText(minutes)+' · '+saving.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alle kuukauden keskiarvon</div>';
+ window.__kulutusvahtiWindows.best={start:best.start.toISOString(),end:best.end.toISOString(),average:best.average};
+ $('bestWindow').innerHTML='<div style="font-size:16px;font-weight:800;color:#63e6ad;margin-bottom:8px">✓ Sopiva aikaikkuna löytyi!</div><small class="green">Halvin kuukauden keskiarvon alittava aikaikkuna</small><div class="result-time">Käynnistä '+fiDateTime(best.start)+'</div><div class="result-time">Valmis '+fiTime(best.end)+'</div><div class="result-price green">'+fmt(best.average)+'</div><div class="note">'+durationText(minutes)+' · '+saving.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alle kuukauden keskiarvon</div>'+alarmOptionMarkup('best');
  // Vertaa vain täsmälleen 15 minuuttia myöhemmin alkavaa aikaikkunaa.
  // Sen valmistumisaika saa siirtyä vastaavasti 15 minuuttia myöhemmäksi.
  const extendedStart=new Date(best.start.getTime()+QUARTER);
  const extendedEnd=new Date(best.end.getTime()+QUARTER);
  const extended=findCheapestWindow(future,minutes,extendedStart,extendedEnd,monthAverage);
  if(extended&&extended.start.getTime()===extendedStart.getTime()&&extended.average<best.average-0.000001){
-  $('bestWindow').innerHTML+='<div style="margin-top:16px;padding-top:14px;border-top:1px solid #426b5e"><small class="green">💡 15 minuutin joustolla vielä edullisempi</small><div class="result-time">Käynnistä '+fiDateTime(extended.start)+'</div><div class="result-time">Valmis '+fiTime(extended.end)+'</div><div class="result-price green">'+fmt(extended.average)+'</div><div class="note">'+durationText(minutes)+' · '+(best.average-extended.average).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alkuperäistä aikaikkunaa halvempi</div></div>';
+  window.__kulutusvahtiWindows.extended={start:extended.start.toISOString(),end:extended.end.toISOString(),average:extended.average};
+  $('bestWindow').innerHTML+='<div style="margin-top:16px;padding-top:14px;border-top:1px solid #426b5e"><small class="green">💡 15 minuutin joustolla vielä edullisempi</small><div class="result-time">Käynnistä '+fiDateTime(extended.start)+'</div><div class="result-time">Valmis '+fiTime(extended.end)+'</div><div class="result-price green">'+fmt(extended.average)+'</div><div class="note">'+durationText(minutes)+' · '+(best.average-extended.average).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alkuperäistä aikaikkunaa halvempi</div>'+alarmOptionMarkup('extended')+'</div>';
  }
  $('windowNote').textContent='Aikaikkunan tulee alkaa aikaisintaan '+startLabel+' ja valmistua viimeistään '+deadlineLabel+'. Vihreä lisäehdotus sallii valmistumisen 15 minuuttia myöhemmin, jos se on edullisempi.';
+ renderAlarmControls();
 }
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-alarm-option]');
+ if(!button)return;
+ const key=button.dataset.alarmOption,windowData=window.__kulutusvahtiWindows[key];
+ if(!windowData){$('message').textContent='Aikaikkuna ei ole enää saatavilla. Päivitä hinta ja valitse uudelleen.';return;}
+ const state=readAlarmState();state.window={key,...windowData};saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);
+});
+$('alarmEnabled').addEventListener('change',event=>{const state=readAlarmState();state.enabled=event.target.checked&&!!state.window;saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);});
+document.querySelectorAll('[data-alarm-lead]').forEach(button=>button.addEventListener('click',()=>{const state=readAlarmState();state.leadMinutes=Number(button.dataset.alarmLead);saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);}));
+renderAlarmControls();
 $('duration').addEventListener('input',renderBestWindow);
 $('startTime').addEventListener('input',renderBestWindow);
 $('deadline').addEventListener('input',renderBestWindow);
