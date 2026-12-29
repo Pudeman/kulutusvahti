@@ -127,7 +127,7 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 <p class="note"><span class="green">Vihreä</span>: varttihinta on kuukauden keskiarvoa edullisempi. <span class="red">Punainen</span>: varttihinta on keskiarvoa kalliimpi.</p>
 <p class="note">Vertailu käyttää kuukauden julkaistujen varttihintojen tavallista keskiarvoa. Se ei ole sähkönmyyjän laskutus- tai kulutuspainotettu keskihinta eikä lue kodin sähkönkulutusta. Näyttöhinnassa on mukana 25,5 % ALV.</p>
 </section>
-<div class="footer">Hintatiedot: Volton Public Data API · Tarkistaa uusimman hintasyötteen 5 minuutin välein sovelluksen ollessa auki. Hintalähde päivittyy yleensä tunnin välein.</div>
+<div class="footer">Hintatiedot: Volton Public Data API · Tarkistaa uusimman hintasyötteen 5 minuutin välein sovelluksen ollessa auki. Päiväarkistot tallennetaan laitteelle ja haetaan uudelleen vain tarvittaessa. Hintalähde päivittyy yleensä tunnin välein.</div>
 </main>
 <script>
 const BASE='https://public-data.volton.energy/v1/day-ahead-spot-fi/';
@@ -174,6 +174,29 @@ async function getJson(url){
  const r=await fetch(url+'?_='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw Error('Hintapalvelu vastasi '+r.status);
  return r.json();
+}
+// Päiväarkistot ovat pääosin muuttumattomia. Säilytä ne paikallisesti,
+// jotta viiden minuutin päivitys hakee verkosta vain uusimman syötteen.
+async function getArchiveData(date,today){
+ const key='kulutusvahtiArchive:'+date;
+ const ttl=date===today?30*60*1000:30*24*60*60*1000;
+ let cached=null;
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw)cached=JSON.parse(raw);
+ }catch(e){}
+ if(cached&&Array.isArray(cached.rows)&&Date.now()-Number(cached.fetchedAt)<ttl)return {rows:cached.rows};
+ try{
+  const data=await getJson(BASE+date+'.json');
+  const rows=extractRows(data);
+  if(rows.length){
+   try{localStorage.setItem(key,JSON.stringify({fetchedAt:Date.now(),rows}));}catch(e){}
+  }
+  return data;
+ }catch(error){
+  if(cached&&Array.isArray(cached.rows)&&cached.rows.length)return {rows:cached.rows};
+  throw error;
+ }
 }
 function extractRows(data){return Array.isArray(data?.rows)?data.rows:Array.isArray(data)?data:[];}
 function priceOf(row){
@@ -463,7 +486,7 @@ async function load(){
   const dates=Array.from({length:dayCount},(_,i)=>year+'-'+month+'-'+String(i+1).padStart(2,'0')).filter(d=>d<=today);
   const [latestData,...archiveResults]=await Promise.all([
    getJson(BASE+'latest.json'),
-   ...dates.map(d=>getJson(BASE+d+'.json').catch(()=>null))
+   ...dates.map(d=>getArchiveData(d,today).catch(()=>null))
   ]);
   const latestRows=extractRows(latestData);
   if(!latestRows.length)throw Error('Uusin hintasyöte ei sisältänyt hintoja.');
