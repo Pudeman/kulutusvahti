@@ -155,7 +155,18 @@ function clearOptimizerSettings(){
 function alarmOptionMarkup(key){return '<button type="button" class="alarm-select" data-alarm-option="'+key+'">Valitse tämä hälytykseen</button>';}
 function syncAlarmToNative(state){
  const payload={enabled:!!state.enabled,leadMinutes:Number(state.leadMinutes)||15,window:state.window||null};
- try{window.webkit?.messageHandlers?.kulutusvahtiAlarm?.postMessage(payload);window.dispatchEvent(new CustomEvent('kulutusvahtiAlarmChange',{detail:payload}));}catch(e){console.warn('Hälytyksen välitys iOS-sovellukselle ei onnistunut.',e);}
+ try{
+  const nativeHandler=window.webkit?.messageHandlers?.kulutusvahtiAlarm;
+  if(nativeHandler){
+   nativeHandler.postMessage(payload);
+   console.info('[Kulutusvahti] Asetukset välitetty iOS-sovellukselle.',payload);
+  }else{
+   console.info('[Kulutusvahti] Natiivia viestikanavaa ei ole tässä selainympäristössä.');
+  }
+  window.dispatchEvent(new CustomEvent('kulutusvahtiAlarmChange',{detail:payload}));
+ }catch(e){
+  console.warn('Hälytyksen välitys iOS-sovellukselle ei onnistunut.',e);
+ }
 }
 function renderAlarmControls(){
  const state=readAlarmState(),toggle=$('alarmEnabled'),summary=$('alarmSummary');
@@ -453,6 +464,10 @@ $('alarmEnabled').addEventListener('change',event=>{
 });
 document.querySelectorAll('[data-alarm-lead]').forEach(button=>button.addEventListener('click',()=>{const state=readAlarmState();state.leadMinutes=Number(button.dataset.alarmLead);saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);}));
 renderAlarmControls();
+// Lähetä myös aiemmin tallennetut hälytys- ja aikaikkuna-asetukset natiiville
+// heti sivun käynnistyessä. Muuten iPhone/Watch saa tiedot vasta käyttäjän
+// seuraavan asetustoiminnon yhteydessä.
+syncAlarmToNative(readAlarmState());
 $('duration').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
 $('startTime').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
 $('deadline').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
