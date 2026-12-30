@@ -162,20 +162,74 @@ function cozifyTodayKey(){
  return v.year+'-'+v.month+'-'+v.day;
 }
 window.updateCozifyMeter=function(data){
- const power=Number(data?.power),energy=Number(data?.energy);
- if(!Number.isFinite(power)||!Number.isFinite(energy))return;
- $('cozifyPower').textContent=Math.round(power).toLocaleString('fi-FI')+' W';
- $('cozifyEnergy').textContent=energy.toLocaleString('fi-FI',{minimumFractionDigits:3,maximumFractionDigits:3})+' kWh';
- const dayKey=cozifyTodayKey(),storageKey='kulutusvahtiCozifyDayStart:'+dayKey;
- let start=Number(localStorage.getItem(storageKey));
- if(!Number.isFinite(start)||start<=0||energy<start){
-  start=energy;
-  try{localStorage.setItem(storageKey,String(start));}catch(e){}
+ try{
+  const power=Number(data?.power),energy=Number(data?.energy);
+  if(!Number.isFinite(power)||!Number.isFinite(energy)){
+   console.error('COZIFY: virheelliset mittariarvot',data);
+   return JSON.stringify({ok:false,error:'Virheelliset mittariarvot',data});
+  }
+
+  const powerEl=$('cozifyPower');
+  const energyEl=$('cozifyEnergy');
+  const dailyEl=$('cozifyDaily');
+  const updatedEl=$('cozifyUpdated');
+  const statusEl=$('cozifyStatus');
+
+  if(!powerEl||!energyEl||!dailyEl||!updatedEl||!statusEl){
+   console.error('COZIFY: näyttökenttä puuttuu');
+   return JSON.stringify({
+    ok:false,
+    error:'Näyttökenttä puuttuu',
+    fields:{
+     power:!!powerEl,energy:!!energyEl,daily:!!dailyEl,
+     updated:!!updatedEl,status:!!statusEl
+    }
+   });
+  }
+
+  powerEl.textContent=Math.round(power).toLocaleString('fi-FI')+' W';
+  energyEl.textContent=energy.toLocaleString('fi-FI',{
+   minimumFractionDigits:3,maximumFractionDigits:3
+  })+' kWh';
+
+  const dayKey=cozifyTodayKey();
+  const storageKey='kulutusvahtiCozifyDayStart:'+dayKey;
+  let start=energy;
+  try{
+   const stored=Number(localStorage.getItem(storageKey));
+   if(Number.isFinite(stored)&&stored>0&&energy>=stored)start=stored;
+   else localStorage.setItem(storageKey,String(energy));
+  }catch(storageError){
+   console.warn('COZIFY: paikallinen tallennus ei ole käytettävissä',storageError);
+  }
+
+  const daily=Math.max(0,energy-start);
+  dailyEl.textContent=daily.toLocaleString('fi-FI',{
+   minimumFractionDigits:3,maximumFractionDigits:3
+  })+' kWh';
+
+  const updated=new Intl.DateTimeFormat('fi-FI',{
+   timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit'
+  }).format(new Date());
+  updatedEl.textContent=updated;
+  statusEl.innerHTML='<span class="dot" style="background:var(--green)"></span><span class="green">Yhteys toimii</span>';
+
+  const result={
+   ok:true,
+   power:powerEl.textContent,
+   energy:energyEl.textContent,
+   daily:dailyEl.textContent,
+   updated:updatedEl.textContent
+  };
+  window.__cozifyLastReceived={...result,raw:data};
+  console.info('COZIFY: näyttö päivitetty',result);
+  return JSON.stringify(result);
+ }catch(error){
+  console.error('COZIFY: näyttöpäivitys epäonnistui',error);
+  const statusEl=$('cozifyStatus');
+  if(statusEl)statusEl.textContent='Mittaritietojen näyttövirhe: '+error.message;
+  return JSON.stringify({ok:false,error:String(error)});
  }
- const daily=Math.max(0,energy-start);
- $('cozifyDaily').textContent=daily.toLocaleString('fi-FI',{minimumFractionDigits:3,maximumFractionDigits:3})+' kWh';
- $('cozifyUpdated').textContent=new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
- $('cozifyStatus').innerHTML='<span class="dot" style="background:var(--green)"></span><span class="green">Yhteys toimii</span>';
 };
 
 let availableRows=[],monthAverage=null,loading=false;
