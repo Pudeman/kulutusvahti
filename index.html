@@ -132,7 +132,20 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
 </section>
 <p class="note" id="windowNote">Haku käyttää saatavilla olevia julkaistuja varttihintoja.</p>
 </section>
-<section class="view" id="trackingView" hidden><section class="card"><strong>Kulutuksen ja kustannusten seuranta</strong><p class="note">Tämä näkymä on varattu kodin sähkönkulutuksen ja kustannusten seurannalle. Kun kulutustiedon lähde liitetään sovellukseen, täällä näet kulutuksen, kustannukset ja kuukausivertailut.</p><div class="result-box"><div class="result-time">Seuranta tulossa</div><div class="note">Nykyinen hintanäkymä ei vielä mittaa kodin todellista sähkönkulutusta.</div></div></section></section>
+<section class="view" id="trackingView" hidden>
+<section class="card" aria-live="polite">
+<strong>Kodin sähkönkulutus</strong>
+<p class="note">Tiedot Cozify HAN -mittarilta. Päivitys noin 10 sekunnin välein iPhone-sovelluksen ollessa auki.</p>
+<div class="status" id="cozifyStatus"><span class="dot"></span><span>Odotetaan mittaritietoja…</span></div>
+<div class="compare">
+<div class="metric"><small>Hetkellinen teho</small><strong id="cozifyPower">– W</strong></div>
+<div class="metric"><small>Mittarin kokonaislukema</small><strong id="cozifyEnergy">– kWh</strong></div>
+<div class="metric"><small>Kulutus tänään</small><strong id="cozifyDaily">– kWh</strong></div>
+<div class="metric"><small>Viimeisin päivitys</small><strong id="cozifyUpdated">–</strong></div>
+</div>
+<p class="note" style="margin-top:14px">Päivän kulutus lasketaan päivän ensimmäisestä sovelluksen vastaanottamasta mittarilukemasta. Ensimmäinen lukema toimii päivän vertailutasona.</p>
+</section>
+</section>
 
 
 
@@ -143,6 +156,28 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
 const BASE='https://public-data.volton.energy/v1/day-ahead-spot-fi/';
 const VAT=1.255, QUARTER=15*60*1000;
 const $=id=>document.getElementById(id);
+function cozifyTodayKey(){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const v=Object.fromEntries(p.map(x=>[x.type,x.value]));
+ return v.year+'-'+v.month+'-'+v.day;
+}
+window.updateCozifyMeter=function(data){
+ const power=Number(data?.power),energy=Number(data?.energy);
+ if(!Number.isFinite(power)||!Number.isFinite(energy))return;
+ $('cozifyPower').textContent=Math.round(power).toLocaleString('fi-FI')+' W';
+ $('cozifyEnergy').textContent=energy.toLocaleString('fi-FI',{minimumFractionDigits:3,maximumFractionDigits:3})+' kWh';
+ const dayKey=cozifyTodayKey(),storageKey='kulutusvahtiCozifyDayStart:'+dayKey;
+ let start=Number(localStorage.getItem(storageKey));
+ if(!Number.isFinite(start)||start<=0||energy<start){
+  start=energy;
+  try{localStorage.setItem(storageKey,String(start));}catch(e){}
+ }
+ const daily=Math.max(0,energy-start);
+ $('cozifyDaily').textContent=daily.toLocaleString('fi-FI',{minimumFractionDigits:3,maximumFractionDigits:3})+' kWh';
+ $('cozifyUpdated').textContent=new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
+ $('cozifyStatus').innerHTML='<span class="dot" style="background:var(--green)"></span><span class="green">Yhteys toimii</span>';
+};
+
 let availableRows=[],monthAverage=null,loading=false;
 window.__kulutusvahtiWindows={};
 const ALARM_STORAGE_KEY='kulutusvahtiAlarm';
