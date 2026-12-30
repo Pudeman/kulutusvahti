@@ -37,8 +37,7 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 #message{font-size:13px;color:var(--muted);margin-top:10px}
 .chart-heading{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;gap:12px}
 .chart-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 8px;color:var(--muted);font-size:11px}
-.chart-legend span{display:inline-flex;align-items:center;gap:5px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:2px}
-.chart-layout{display:flex;align-items:stretch;gap:5px}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:2px}.chart-layout{display:flex;align-items:stretch;gap:5px}
 .price-axis{height:190px;width:28px;flex:0 0 28px;position:relative;color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
 .axis-label{position:absolute;right:3px;transform:translateY(-50%)}
 .price-chart-scroll{overflow-x:auto;overflow-y:hidden;background:#111c2a;border-radius:12px;padding:12px 10px 8px;overscroll-behavior-x:contain;flex:1;min-width:0}
@@ -77,15 +76,14 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
     <div id="priceChart" class="price-chart"><div class="note">Hintakaavio latautuu…</div></div>
   </div>
 </div><p class="note chart-caption" id="chartCaption" aria-live="polite">Valitse pylväs, niin näet sen vartin hinnan ja ajankohdan.</p>
-</section>
-<section class="card">
+</section><section class="card">
 <strong>Miten värit toimivat?</strong>
 <p class="note"><span class="green">Vihreä</span>: varttihinta on kuukauden keskiarvoa edullisempi. <span class="red">Punainen</span>: varttihinta on keskiarvoa kalliimpi.</p>
 <p class="note">Vertailu käyttää kuukauden julkaistujen varttihintojen tavallista keskiarvoa. Se ei ole sähkönmyyjän laskutus- tai kulutuspainotettu keskihinta eikä lue kodin sähkönkulutusta. Näyttöhinnassa on mukana 25,5 % ALV.</p>
 </section>
 <div class="footer">Hintatiedot: Volton Public Data API · Tarkistaa uusimman hintasyötteen 5 minuutin välein sovelluksen ollessa auki. Päiväarkistot tallennetaan laitteelle ja haetaan uudelleen vain tarvittaessa. Hintalähde päivittyy yleensä tunnin välein.</div>
 </section>
-<section class="view" id="tipsView" hidden><section class="card"><strong>Käyttöaikavinkit</strong><p class="note">Tavoitehinta on oletuksena tämän kuun julkaistujen varttihintojen keskiarvo. Voit asettaa sitä alemman oman rajan. Raja koskee kaikkia viikonpäiviä ja kellonaikoja.</p><div class="tip-settings"><label for="customTipTargetEnabled"><input id="customTipTargetEnabled" type="checkbox"> Käytä omaa tavoitehintaa</label><div class="tip-target-input"><input id="customTipTarget" type="number" min="0" step="0.01" inputmode="decimal" disabled aria-label="Oma tavoitehinta senttiä kilowattitunnilta"><span>snt/kWh</span></div></div><p class="note" id="tipTargetDescription">Tavoitehinta seuraa automaattisesti kuukauden keskihintaa.</p><div id="usageTips" class="tip-windows"><div class="tip-tile"><div class="note">Haetaan hintatietoja…</div></div></div><p class="note">Näytössä ovat kaikki seuraavan 24 tunnin yhtenäiset jaksot, joiden jokaisen vartin hinta alittaa tavoitehinnan. Kalliimpi vartti tai puuttuva hintatieto katkaisee jakson. Valitse sopivan mittainen jakso tarkemmin Ajastinapurissa.</p></section></section>
+<section class="view" id="tipsView" hidden><section class="card"><strong>Käyttöaikavinkit</strong><p class="note">Tavoitehinta on oletuksena tämän kuun julkaistujen varttihintojen keskiarvo. Voit asettaa sitä alemman oman rajan. Raja koskee kaikkia viikonpäiviä ja kellonaikoja.</p><div class="tip-settings"><label for="customTipTargetEnabled"><input id="customTipTargetEnabled" type="checkbox"> Käytä omaa tavoitehintaa</label><div class="tip-target-input"><input id="customTipTarget" type="number" min="0" step="0.01" inputmode="decimal" disabled aria-label="Oma tavoitehinta senttiä kilowattitunnilta"><span>snt/kWh</span></div></div><p class="note" id="tipTargetDescription">Tavoitehinta seuraa automaattisesti kuukauden keskihintaa.</p><div id="usageTips" class="tip-windows"><div class="tip-tile"><div class="note">Haetaan hintatietoja…</div></div></div><p class="note">Näytössä ovat kaikki tiedossa olevien tulevien varttihintojen yhtenäiset jaksot, joiden jokaisen vartin hinta on enintään tavoitehinta. Kalliimpi vartti tai puuttuva hintatieto katkaisee jakson. Valitse sopivan mittainen jakso tarkemmin Ajastinapurissa.</p></section></section>
 <section class="view" id="timerView" hidden>
 <section class="card" aria-live="polite">
 <strong>Halvin sopiva aikaikkuna</strong>
@@ -117,8 +115,7 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
 <p class="note" id="deadlineDay">Valmis tänään</p>
 <div class="result-box" id="bestWindow"><small>Haetaan halvinta sopivaa ajankohtaa…</small>
 </div>
-<div class="result-box alternative-window" id="alternativeWindow" hidden></div>
-<section class="card alarm-card" id="alarmCard">
+<div class="result-box alternative-window" id="alternativeWindow" hidden></div><section class="card alarm-card" id="alarmCard">
 <strong>Hälytys</strong>
 <p class="note">Valitse ensin aikaikkuna hälytystä varten. Saat ilmoituksen 5, 10 tai 15 minuuttia ennen aikaikkunan alkua.</p>
 <div class="alarm-summary" id="alarmSummary">Et ole vielä valinnut aikaikkunaa hälytystä varten.</div>
@@ -157,8 +154,7 @@ const VAT=1.255, QUARTER=15*60*1000;
 const $=id=>document.getElementById(id);function cozifyTodayKey(){
  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const v=Object.fromEntries(p.map(x=>[x.type,x.value]));
- return v.year+'-'+v.month+'-'+v.day;
-}
+ return v.year+'-'+v.month+'-'+v.day;}
 $('cozifyBrowserTest').addEventListener('click',async()=>{
  const result=$('cozifyBrowserTestResult');
  result.textContent='Yritetään hakea mittarin tietoja…';
@@ -197,8 +193,7 @@ window.updateCozifyMeter=function(data){
     fields:{
      power:!!powerEl,energy:!!energyEl,daily:!!dailyEl,
      updated:!!updatedEl,status:!!statusEl
-    }
-   });
+    }   });
   }
 
   powerEl.textContent=Math.round(power).toLocaleString('fi-FI')+' W';
@@ -237,8 +232,7 @@ window.updateCozifyMeter=function(data){
   window.__cozifyLastReceived={...result,raw:data};
   console.info('COZIFY: näyttö päivitetty',result);
   return JSON.stringify(result);
- }catch(error){
-  console.error('COZIFY: näyttöpäivitys epäonnistui',error);
+ }catch(error){  console.error('COZIFY: näyttöpäivitys epäonnistui',error);
   const statusEl=$('cozifyStatus');
   if(statusEl)statusEl.textContent='Mittaritietojen näyttövirhe: '+error.message;
   return JSON.stringify({ok:false,error:String(error)});
@@ -277,8 +271,7 @@ function syncAlarmToNative(state){
   window.dispatchEvent(new CustomEvent('kulutusvahtiAlarmChange',{detail:payload}));
  }catch(e){
   console.warn('Hälytyksen välitys iOS-sovellukselle ei onnistunut.',e);
- }
-}
+ }}
 function renderAlarmControls(){
  const state=readAlarmState(),toggle=$('alarmEnabled'),summary=$('alarmSummary');
  toggle.disabled=!state.window;toggle.checked=!!state.enabled&&!!state.window;
@@ -317,8 +310,7 @@ async function getArchiveData(date,today){
  }catch(error){
   if(cached&&Array.isArray(cached.rows)&&cached.rows.length)return {rows:cached.rows};
   throw error;
- }
-}
+ }}
 function extractRows(data){return Array.isArray(data?.rows)?data.rows:Array.isArray(data)?data:[];}
 function priceOf(row){
  const v=Number(row.price_eur_mwh);
@@ -357,8 +349,7 @@ function shiftIsoDate(iso,days){
  }
  selectedDeadlineDate=savedDeadline&&/^\d{4}-\d{2}-\d{2}$/.test(savedDeadline)&&savedDeadline>=today?savedDeadline:today;
  selectedStartDate=savedStart&&/^\d{4}-\d{2}-\d{2}$/.test(savedStart)&&savedStart>=today?savedStart:today;
- updateDeadlineDayChoice();updateStartDayChoice();
-}
+ updateDeadlineDayChoice();updateStartDayChoice();}
 function updateDeadlineDayChoice(){
  const today=isoDateFromParts(helsinkiDateParts(new Date()));
  // Vanhentunut "tänään"-valinta siirtyy uuden päivän puolelle keskiyöllä.
@@ -397,8 +388,7 @@ function getDeadline(){
  return helsinkiLocalToDate(year,month,day,hour,minute);
 }
 initializeDeadlineDate();
-// Aseta aloitusajan oletukseksi sivun avaushetki, pyöristettynä seuraavaan varttiin.
-function initializeStartTime(){
+// Aseta aloitusajan oletukseksi sivun avaushetki, pyöristettynä seuraavaan varttiin.function initializeStartTime(){
  const now=new Date(),date=helsinkiDateParts(now),time=helsinkiTimeParts(now);
  const today=isoDateFromParts(date);
  let savedTime=null;
@@ -437,8 +427,7 @@ function findCheapestWindow(future,minutes,startTime,deadline,maxAverage=Infinit
  const slots=minutes/15;
  let best=null;
  for(let i=0;i+slots<=future.length;i++){
-  let sum=0,valid=true;
-  for(let j=0;j<slots;j++){
+  let sum=0,valid=true;  for(let j=0;j<slots;j++){
    if(j&&future[i+j].date.getTime()-future[i+j-1].date.getTime()!==QUARTER){valid=false;break;}
    sum+=future[i+j].price;
   }
@@ -477,8 +466,7 @@ function renderPriceChart(){
  chart.querySelectorAll('.chart-column').forEach(button=>button.addEventListener('click',()=>{
   chart.querySelectorAll('.chart-column.selected').forEach(el=>el.classList.remove('selected'));
   button.classList.add('selected');
-  const x=rows[Number(button.dataset.index)],end=new Date(x.date.getTime()+QUARTER),delta=x.price-monthAverage;
-  const comparison=Math.abs(delta)<0.0001?'sama kuin kuukauden keskiarvo':delta<0?'alle kuukauden keskiarvon':'yli kuukauden keskiarvon';
+  const x=rows[Number(button.dataset.index)],end=new Date(x.date.getTime()+QUARTER),delta=x.price-monthAverage;  const comparison=Math.abs(delta)<0.0001?'sama kuin kuukauden keskiarvo':delta<0?'alle kuukauden keskiarvon':'yli kuukauden keskiarvon';
   $('chartCaption').innerHTML='<strong>'+fiDateTime(x.date)+'–'+fiTime(end)+'</strong><br>'+fmt(x.price)+' · '+comparison+'.';
  }));
  $('chartCaption').textContent=rows.length+' julkaistua tulevaa varttia. Napauta pylvästä nähdäksesi tarkan hinnan ja ajankohdan.';
@@ -517,8 +505,7 @@ function renderBestWindow(){
  // Vertaa vain täsmälleen 15 minuuttia myöhemmin alkavaa aikaikkunaa.
  // Sen valmistumisaika saa siirtyä vastaavasti 15 minuuttia myöhemmäksi.
  const extendedStart=new Date(best.start.getTime()+QUARTER);
- const extendedEnd=new Date(best.end.getTime()+QUARTER);
- const extended=findCheapestWindow(future,minutes,extendedStart,extendedEnd,monthAverage);
+ const extendedEnd=new Date(best.end.getTime()+QUARTER); const extended=findCheapestWindow(future,minutes,extendedStart,extendedEnd,monthAverage);
  if(extended&&extended.start.getTime()===extendedStart.getTime()&&extended.average<best.average-0.000001){
   window.__kulutusvahtiWindows.extended={start:extended.start.toISOString(),end:extended.end.toISOString(),average:extended.average};
   $('bestWindow').innerHTML+='<div style="margin-top:16px;padding-top:14px;border-top:1px solid #426b5e"><small class="green">💡 15 minuutin joustolla vielä edullisempi</small><div class="result-time">Käynnistä '+fiDateTime(extended.start)+'</div><div class="result-time">Valmis '+fiTime(extended.end)+'</div><div class="result-price green">'+fmt(extended.average)+'</div><div class="note">'+durationText(minutes)+' · '+(best.average-extended.average).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alkuperäistä aikaikkunaa halvempi</div>'+alarmOptionMarkup('extended')+'</div>';
@@ -557,8 +544,7 @@ document.addEventListener('click',event=>{
  const key=button.dataset.alarmOption,windowData=window.__kulutusvahtiWindows[key];
  if(!windowData){$('message').textContent='Aikaikkuna ei ole enää saatavilla. Päivitä hinta ja valitse uudelleen.';return;}
  const state=readAlarmState();state.window={key,...windowData};saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);
-});
-$('alarmEnabled').addEventListener('change',event=>{
+});$('alarmEnabled').addEventListener('change',event=>{
  const state=readAlarmState();
  state.enabled=event.target.checked&&!!state.window;
  if(!state.enabled){state.window=null;clearOptimizerSettings();}
@@ -599,16 +585,22 @@ function showView(viewId){document.querySelectorAll('.view').forEach(v=>{const a
 }
 function renderUsageTips(){
  const target=$('usageTips');
- if(!target||!availableRows.length||monthAverage===null)return;
+ if(!target||monthAverage===null)return;
  const enabled=$('customTipTargetEnabled').checked;
  const input=$('customTipTarget');
+ if(!enabled)input.value=monthAverage.toFixed(2);
+ else if(!input.value)input.value=monthAverage.toFixed(2);
  const entered=Number(input.value);
  const targetPrice=enabled&&Number.isFinite(entered)&&entered>=0?entered:monthAverage;
  $('tipTargetDescription').textContent=enabled
-  ?'Oma tavoitehinta: '+fmt(targetPrice)+' snt/kWh. Kuukauden keskiarvo on '+fmt(monthAverage)+' snt/kWh.'
-  :'Tavoitehinta seuraa automaattisesti kuukauden keskihintaa: '+fmt(monthAverage)+' snt/kWh.';
- const now=Date.now(),limit=now+86400000;
- const future=availableRows.filter(x=>x.date.getTime()>=now&&x.date.getTime()<limit).sort((a,b)=>a.date-b.date);
+  ?'Oma tavoitehinta: '+fmt(targetPrice)+' snt/kWh. Kuukauden keskiarvo: '+fmt(monthAverage)+' snt/kWh.'
+  :'Kuukauden keskihinta ja käytössä oleva tavoitehinta: '+fmt(monthAverage)+' snt/kWh.';
+ if(!availableRows.length){
+  target.innerHTML='<div class="tip-tile"><div class="note">Tulevia julkaistuja varttihintoja ei ole vielä saatavilla.</div></div>';
+  return;
+ }
+ const now=Date.now();
+ const future=availableRows.filter(x=>x.date.getTime()>=now).sort((a,b)=>a.date-b.date);
  const windows=[];
  let current=null,previous=null;
  for(const row of future){
@@ -625,7 +617,7 @@ function renderUsageTips(){
  }
  if(current&&previous){current.end=new Date(previous.date.getTime()+QUARTER);current.average=current.sum/current.count;windows.push(current);}
  if(!windows.length){
-  target.innerHTML='<div class="tip-tile"><strong>Ei sopivia aikaikkunoita</strong><p class="note">Seuraavan 24 tunnin julkaistuissa varttihinnoissa ei ole yhtenäistä jaksoa, jonka jokainen vartti alittaisi tavoitehinnan.</p></div>';
+  target.innerHTML='<div class="tip-tile"><strong>Ei sopivia aikaikkunoita</strong><p class="note">Tiedossa olevissa tulevissa varttihinnoissa ei ole yhtenäistä jaksoa, jonka jokaisen vartin hinta olisi enintään tavoitehinta.</p></div>';
   return;
  }
  target.innerHTML=windows.map((item,index)=>'<div class="tip-tile"><small>Sopiva aikaikkuna '+(index+1)+'</small><div class="tip-time green">'+fiDateTime(item.start)+'–'+fiTime(item.end)+'</div><div class="tip-price">Keskihinta '+fmt(item.average)+' snt/kWh</div><div class="note">'+durationText(item.count*15)+' · '+item.count+' varttia</div></div>').join('');
@@ -637,8 +629,7 @@ try{
  const enabled=localStorage.getItem('kulutusvahtiCustomTipTargetEnabled')==='true';
  const saved=localStorage.getItem('kulutusvahtiCustomTipTarget');
  $('customTipTargetEnabled').checked=enabled;
- $('customTipTarget').disabled=!enabled;
- if(saved!==null&&saved!=='')$('customTipTarget').value=saved;
+ $('customTipTarget').disabled=!enabled; if(saved!==null&&saved!=='')$('customTipTarget').value=saved;
 }catch(e){}
 async function load(){
  if(loading)return;
@@ -677,8 +668,7 @@ async function load(){
   availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();renderUsageTips();refreshExpiredAlarmWindow();
   const below=Math.abs(diff)<0.0001;
   $('current').innerHTML=fmt(chosen.price)+' <span class="unit">sis. ALV</span>';
-  $('average').textContent=fmt(avg);
-  $('difference').textContent=(diff>0?'+':'')+diff.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt';
+  $('average').textContent=fmt(avg);  $('difference').textContent=(diff>0?'+':'')+diff.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt';
   $('difference').className=diff<0?'green':diff>0?'red':'neutral';
   $('status').innerHTML='<span class="dot" style="background:'+(below?'var(--yellow)':diff<0?'var(--green)':'var(--red)')+'"></span><span class="'+(below?'neutral':diff<0?'green':'red')+'">'+(below?'Lähellä kuukauden keskiarvoa':diff<0?'Alle kuukauden keskiarvon':'Yli kuukauden keskiarvon')+'</span>';
   const isCurrent=!!current;
