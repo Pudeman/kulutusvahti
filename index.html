@@ -836,9 +836,73 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
       firstReadingTimer = setTimeout(() => {
         status('Pilviyhteys viipyy – tarkista yhteys ja avaa iPhone-sovellus', 'yellow');
       }, 15000);
-      await app.auth().signInAnonymously();
-      app.database().ref('meters/latest').on('value', received, error => {
-        fail('Pilven mittaritietojen luku epäonnistui', error);
+      clearTimeout(firstReadingTimer);
+      const auth = app.auth();
+      const ref = app.database().ref('meters/latest');
+      const panel = document.createElement('div');
+      panel.className = 'note';
+      panel.innerHTML = '<form><p>Kirjaudu nähdäksesi mittaritiedot.</p><label>Sähköposti <input type="email" autocomplete="username" required></label><br><label>Salasana <input type="password" autocomplete="current-password" required></label><br><button type="submit">Kirjaudu</button></form><button type="button" hidden>Kirjaudu ulos</button><p role="status"></p>';
+      byId('cozifyStatus').after(panel);
+      const form = panel.querySelector('form');
+      const email = panel.querySelector('input[type=email]');
+      const password = panel.querySelector('input[type=password]');
+      const logout = panel.querySelector('button[type=button]');
+      const message = panel.querySelector('p[role=status]');
+      const submit = form.querySelector('button');
+      const allowed = 'yKagxrKevoNE5Mcbr1l5ykp1XfF2';
+      let generation = 0;
+      function clearMeter() {
+        ref.off('value');
+        clearTimeout(firstReadingTimer);
+        lastUpdated = 0;
+        listeningError = true;
+        for (const id of ['cozifyPower','cozifyEnergy','cozifyDaily','cozifyUpdated']) {
+          const el = byId(id);
+          if (el) el.textContent = '–';
+        }
+      }
+      await auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
+      auth.onAuthStateChanged(user => {
+        const current = ++generation;
+        clearMeter();
+        const approved = !!user && !user.isAnonymous && user.uid === allowed;
+        form.hidden = approved;
+        logout.hidden = !approved;
+        if (!approved) {
+          status('Kirjaudu nähdäksesi mittaritiedot', 'yellow');
+          if (user && !user.isAnonymous) message.textContent = 'Tällä tunnuksella ei ole käyttöoikeutta.';
+          return;
+        }
+        message.textContent = '';
+        listeningError = false;
+        status('Muodostetaan pilviyhteyttä…', 'yellow');
+        firstReadingTimer = setTimeout(() => status('Pilviyhteys viipyy', 'yellow'), 15000);
+        ref.on('value', snapshot => {
+          if (generation === current && auth.currentUser?.uid === allowed) received(snapshot);
+        }, error => {
+          if (generation === current) fail('Pilven mittaritietojen luku epäonnistui', error);
+        });
+      }, error => fail('Kirjautumisen tarkistus epäonnistui', error));
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        message.textContent = 'Kirjaudutaan…';
+        try {
+          const result = await auth.signInWithEmailAndPassword(email.value.trim(), password.value);
+          if (result.user.uid !== allowed) {
+            await auth.signOut();
+            message.textContent = 'Tällä tunnuksella ei ole käyttöoikeutta.';
+          } else message.textContent = '';
+        } catch (error) {
+          message.textContent = 'Kirjautuminen epäonnistui. Tarkista tunnus ja salasana.';
+        } finally {
+          password.value = '';
+          submit.disabled = false;
+        }
+      });
+      logout.addEventListener('click', async () => {
+        try { await auth.signOut(); message.textContent = ''; }
+        catch (error) { message.textContent = 'Uloskirjautuminen epäonnistui.'; }
       });
     } catch (error) {
       fail('Pilviyhteys ei onnistunut', error);
