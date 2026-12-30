@@ -145,6 +145,8 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
 <div class="metric"><small>Viimeisin päivitys</small><strong id="cozifyUpdated">–</strong></div>
 </div>
 <p class="note" style="margin-top:14px">Päivän kulutus lasketaan päivän ensimmäisestä sovelluksen vastaanottamasta mittarilukemasta. Ensimmäinen lukema toimii päivän vertailutasona.</p>
+<button type="button" id="cozifyBrowserTest">Testaa mittariyhteys selaimessa</button>
+<p class="note" id="cozifyBrowserTestResult" role="status">Selainversion mittariyhteyttä ei ole vielä testattu.</p>
 </section>
 </section>
 
@@ -161,6 +163,23 @@ function cozifyTodayKey(){
  const v=Object.fromEntries(p.map(x=>[x.type,x.value]));
  return v.year+'-'+v.month+'-'+v.day;
 }
+$('cozifyBrowserTest').addEventListener('click',async()=>{
+ const result=$('cozifyBrowserTestResult');
+ result.textContent='Yritetään hakea mittarin tietoja…';
+ try{
+  const response=await fetch('http://192.168.18.11/meter',{cache:'no-store'});
+  if(!response.ok)throw new Error('Mittari vastasi HTTP-tilalla '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.p)||!Number.isFinite(Number(data.ic)))throw new Error('Mittarin vastaus ei sisältänyt odotettuja p- ja ic-arvoja.');
+  const power=data.p.reduce((sum,value)=>sum+Number(value||0),0);
+  const update=JSON.parse(window.updateCozifyMeter({power,energy:Number(data.ic)}));
+  if(!update.ok)throw new Error(update.error||'Mittaritietojen näyttöpäivitys epäonnistui.');
+  result.textContent='Selainyhteys toimii. Mittari näyttää '+Math.round(power)+' W ja '+Number(data.ic).toLocaleString('fi-FI',{maximumFractionDigits:3})+' kWh.';
+ }catch(error){
+  console.error('COZIFY selainyhteystesti:',error);
+  result.textContent='Selain ei saanut luettua mittaria: '+(error.message||String(error))+'. Syynä voi olla HTTPS-sivun suojaus tai mittarin CORS-rajoitus.';
+ }
+});
 window.updateCozifyMeter=function(data){
  try{
   const power=Number(data?.power),energy=Number(data?.energy);
