@@ -694,4 +694,161 @@ setInterval(()=>{if(document.visibilityState==='visible')load();},300000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load();});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+
+<!-- Firebase-lukija selaimelle. Oma script-lohko: ei muuta sovelluksen muuta JavaScriptiä. -->
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const native = window.webkit?.messageHandlers;
+  const isNative = !!(native?.cozifyReady || native?.kulutusvahtiAlarm);
+  // Suora lähiverkkotesti ei kuulu normaaliin käyttöön.
+  for (const id of ['cozifyBrowserTest', 'cozifyBrowserTestResult']) {
+    const el = byId(id);
+    if (el) el.style.display = 'none';
+  }
+  if (isNative) return;
+
+  const config = {
+    apiKey: "AIzaSyAjizg1HnUfsh0M3cXdcTUIQltE86l8qt4",
+    authDomain: "kulutusvahti-839e4.firebaseapp.com",
+    databaseURL: "https://kulutusvahti-839e4-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "kulutusvahti-839e4",
+    storageBucket: "kulutusvahti-839e4.firebasestorage.app",
+    messagingSenderId: "548499793361",
+    appId: "1:548499793361:web:5a34e1cecc81a2c4922cf0"
+  };
+  const sdkBase = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const staleAfter = 60000;
+  let lastUpdated = 0;
+  let listeningError = false;
+  let firstReadingTimer;
+
+  function status(message, color) {
+    const el = byId('cozifyStatus');
+    if (!el) return;
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = 'var(--' + color + ')';
+    const label = document.createElement('span');
+    if (color === 'green' || color === 'red') label.className = color;
+    label.textContent = message;
+    el.replaceChildren(dot, label);
+  }
+
+  function isStale(timestamp) {
+    return Date.now() - timestamp > staleAfter;
+  }
+
+  function setTimestamp(timestamp, stale) {
+    const el = byId('cozifyUpdated');
+    if (!el) return;
+    const options = {timeZone: 'Europe/Helsinki', hour: '2-digit', minute: '2-digit', second: '2-digit'};
+    if (stale) Object.assign(options, {day: 'numeric', month: 'numeric', year: 'numeric'});
+    el.textContent = new Intl.DateTimeFormat('fi-FI', options).format(new Date(timestamp));
+  }
+
+  function refreshAge() {
+    if (!lastUpdated || listeningError || !isStale(lastUpdated)) return;
+    status('Mittaritieto vanhentunut – avaa iPhone-sovellus', 'yellow');
+    setTimestamp(lastUpdated, true);
+    const day = date => new Intl.DateTimeFormat('fi-FI', {
+      timeZone: 'Europe/Helsinki', dateStyle: 'short'
+    }).format(date);
+    if (day(new Date(lastUpdated)) !== day(new Date())) {
+      const daily = byId('cozifyDaily');
+      if (daily) daily.textContent = '– kWh';
+    }
+  }
+
+  function fail(message, error) {
+    clearTimeout(firstReadingTimer);
+    listeningError = true;
+    status(message, 'red');
+    console.error('COZIFY FIREBASE:', error);
+  }
+
+  function received(snapshot) {
+    try {
+      clearTimeout(firstReadingTimer);
+      const data = snapshot.val();
+      if (!data) {
+        listeningError = true;
+        status('Pilvessä ei vielä ole mittaritietoja', 'yellow');
+        return;
+      }
+      const {power, energy, updatedAt} = data;
+      if (![power, energy, updatedAt].every(Number.isFinite) || energy < 0 ||
+          updatedAt <= 0 || updatedAt > Date.now() + staleAfter) {
+        throw new Error('Virheelliset mittariarvot tai aikaleima');
+      }
+      if (!isStale(updatedAt)) {
+        const result = JSON.parse(window.updateCozifyMeter({power, energy, updatedAt}));
+        if (!result.ok) throw new Error(result.error || 'Näyttöpäivitys epäonnistui');
+        setTimestamp(updatedAt, false);
+        status('Pilviyhteys toimii', 'green');
+      } else {
+        // Vanhasta lukemasta ei muodosteta uuden päivän kulutuksen vertailutasoa.
+        byId('cozifyPower').textContent = Math.round(power).toLocaleString('fi-FI') + ' W';
+        byId('cozifyEnergy').textContent = energy.toLocaleString('fi-FI', {
+          minimumFractionDigits: 3, maximumFractionDigits: 3
+        }) + ' kWh';
+        byId('cozifyDaily').textContent = '– kWh';
+        setTimestamp(updatedAt, true);
+        status('Mittaritieto vanhentunut – avaa iPhone-sovellus', 'yellow');
+      }
+      lastUpdated = updatedAt;
+      listeningError = false;
+    } catch (error) {
+      fail('Pilven mittaritietojen näyttö epäonnistui', error);
+    }
+  }
+
+  function loadSDK(file) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        script.remove();
+        reject(new Error('SDK:n lataus aikakatkaistiin: ' + file));
+      }, 12000);
+      script.src = sdkBase + file;
+      script.async = true;
+      script.onload = () => { clearTimeout(timer); resolve(); };
+      script.onerror = () => {
+        clearTimeout(timer);
+        script.remove();
+        reject(new Error('SDK:n lataus epäonnistui: ' + file));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function connect() {
+    try {
+      if (typeof window.updateCozifyMeter !== 'function') {
+        throw new Error('Mittaritietojen vastaanotin puuttuu');
+      }
+      status('Muodostetaan pilviyhteyttä…', 'yellow');
+      await loadSDK('firebase-app-compat.js');
+      await loadSDK('firebase-auth-compat.js');
+      await loadSDK('firebase-database-compat.js');
+      const app = window.firebase.initializeApp(config, 'kulutusvahti-browser-meter');
+      firstReadingTimer = setTimeout(() => {
+        status('Pilviyhteys viipyy – tarkista yhteys ja avaa iPhone-sovellus', 'yellow');
+      }, 15000);
+      await app.auth().signInAnonymously();
+      app.database().ref('meters/latest').on('value', received, error => {
+        fail('Pilven mittaritietojen luku epäonnistui', error);
+      });
+    } catch (error) {
+      fail('Pilviyhteys ei onnistunut', error);
+    }
+  }
+
+  // Ei odoteta Firebasea pääskriptissä eikä estetä sivun muuta käyttöä.
+  setInterval(refreshAge, 5000);
+  document.addEventListener('visibilitychange', refreshAge);
+  connect();
+})();
+</script>
 </body></html>
