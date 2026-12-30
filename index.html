@@ -52,12 +52,13 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 .chart-bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;pointer-events:none}
 .chart-tick{height:24px;width:38px;font-size:9px;line-height:11px;font-weight:700;color:#e5edf8;text-align:center;white-space:nowrap;position:absolute;bottom:-24px;left:-16px;pointer-events:none}.chart-day-line{position:absolute;left:0;bottom:0;height:138px;border-left:1px dashed #dce8f8aa;pointer-events:none}
 .chart-caption{margin-top:25px;font-size:12px;min-height:36px}
-</style>
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom:24px}.app-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#101827f2;border-top:1px solid #344256;backdrop-filter:blur(16px)}.app-nav button{margin:0;padding:9px 3px 7px;border-radius:12px;background:transparent;color:#9eafc4;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.app-nav button .nav-icon{font-size:19px;line-height:1}.app-nav button.active{background:#26384d;color:#eaf3ff}.view[hidden]{display:none}.tip-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tip-tile{background:#111c2a;border-radius:15px;padding:15px;min-width:0}.tip-tile small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.tip-time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.tip-price{font-size:14px;color:var(--muted);margin-top:5px}@media(max-width:360px){.app-nav button{font-size:10px}.app-nav button .nav-icon{font-size:17px}.card{padding:18px}}</style>
 </head>
 <body><main>
 <div class="eyebrow">Sähkön spot-hinnan seuranta</div>
 <h1>Kulutusvahti</h1>
-<p class="sub">Nykyinen varttihinta verrattuna kuluvan kuun keskiarvoon</p>
+<p class="sub">Sähkön hinta haltuun – oikeaan aikaan ja helposti</p>
+<section class="view" id="homeView">
 <section class="card" aria-live="polite">
 <div id="status" class="status"><span class="dot"></span><span>Haetaan hintatietoja…</span></div>
 <div class="price" id="current">– <span class="unit">snt/kWh</span></div>
@@ -79,6 +80,14 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 </div>
 <p class="note chart-caption" id="chartCaption" aria-live="polite">Valitse pylväs, niin näet sen vartin hinnan ja ajankohdan.</p>
 </section>
+<section class="card">
+<strong>Miten värit toimivat?</strong>
+<p class="note"><span class="green">Vihreä</span>: varttihinta on kuukauden keskiarvoa edullisempi. <span class="red">Punainen</span>: varttihinta on keskiarvoa kalliimpi.</p>
+<p class="note">Vertailu käyttää kuukauden julkaistujen varttihintojen tavallista keskiarvoa. Se ei ole sähkönmyyjän laskutus- tai kulutuspainotettu keskihinta eikä lue kodin sähkönkulutusta. Näyttöhinnassa on mukana 25,5 % ALV.</p>
+</section>
+</section>
+<section class="view" id="tipsView" hidden><section class="card"><strong>Käyttöaikavinkit</strong><p class="note">Kulutusvahti etsii seuraavan vuorokauden edullisimman ja kalleimman yhtäjaksoisen kahden tunnin jakson julkaistuista varttihinnoista.</p><div class="tip-grid" id="usageTips"><div class="tip-tile"><small>Edullisin 2 tunnin jakso</small><div class="note">Haetaan hintatietoja…</div></div><div class="tip-tile"><small>Kallein 2 tunnin jakso</small><div class="note">Haetaan hintatietoja…</div></div></div><p class="note">Vinkit päivittyvät hintatietojen mukana. Todellinen säästö riippuu laitteen kulutuksesta ja käyttöajasta.</p></section></section>
+<section class="view" id="timerView" hidden>
 <section class="card" aria-live="polite">
 <strong>Halvin sopiva aikaikkuna</strong>
 <p class="note">Etsitään tulevista varttihinnoista yhtäjaksoinen jakso, jonka keskihinta ei ylitä tämän kuun keskihintaa.</p>
@@ -122,12 +131,12 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 </section>
 <p class="note" id="windowNote">Haku käyttää saatavilla olevia julkaistuja varttihintoja.</p>
 </section>
-<section class="card">
-<strong>Miten värit toimivat?</strong>
-<p class="note"><span class="green">Vihreä</span>: varttihinta on kuukauden keskiarvoa edullisempi. <span class="red">Punainen</span>: varttihinta on keskiarvoa kalliimpi.</p>
-<p class="note">Vertailu käyttää kuukauden julkaistujen varttihintojen tavallista keskiarvoa. Se ei ole sähkönmyyjän laskutus- tai kulutuspainotettu keskihinta eikä lue kodin sähkönkulutusta. Näyttöhinnassa on mukana 25,5 % ALV.</p>
-</section>
+<section class="view" id="trackingView" hidden><section class="card"><strong>Kulutuksen ja kustannusten seuranta</strong><p class="note">Tämä näkymä on varattu kodin sähkönkulutuksen ja kustannusten seurannalle. Kun kulutustiedon lähde liitetään sovellukseen, täällä näet kulutuksen, kustannukset ja kuukausivertailut.</p><div class="result-box"><div class="result-time">Seuranta tulossa</div><div class="note">Nykyinen hintanäkymä ei vielä mittaa kodin todellista sähkönkulutusta.</div></div></section></section>
+
+
 <div class="footer">Hintatiedot: Volton Public Data API · Tarkistaa uusimman hintasyötteen 5 minuutin välein sovelluksen ollessa auki. Päiväarkistot tallennetaan laitteelle ja haetaan uudelleen vain tarvittaessa. Hintalähde päivittyy yleensä tunnin välein.</div>
+</section>
+<nav class="app-nav" aria-label="Päänavigointi"><button type="button" class="active" data-view="homeView" aria-current="page"><span class="nav-icon">⌂</span>Koti</button><button type="button" data-view="tipsView"><span class="nav-icon">✦</span>Vinkit</button><button type="button" data-view="timerView"><span class="nav-icon">◷</span>Ajastin</button><button type="button" data-view="trackingView"><span class="nav-icon">▥</span>Seuranta</button></nav>
 </main>
 <script>
 const BASE='https://public-data.volton.energy/v1/day-ahead-spot-fi/';
@@ -489,6 +498,7 @@ $('deadlineTomorrow').addEventListener('click',()=>{
 });
 // Päivitä päivävalinta keskiyöllä myös sovelluksen ollessa auki.
 setInterval(()=>{if(document.visibilityState==='visible'){updateDeadlineDayChoice();updateStartDayChoice();renderBestWindow();refreshExpiredAlarmWindow();}},30000);
+function showView(viewId){document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!==viewId);document.querySelectorAll('.app-nav button').forEach(b=>{const active=b.dataset.view===viewId;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo({top:0,behavior:'instant'});}document.querySelectorAll('.app-nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));function renderUsageTips(){const target=$('usageTips');if(!target||!availableRows.length)return;const now=Date.now(),limit=now+86400000,future=availableRows.filter(x=>x.date.getTime()>=now&&x.date.getTime()<limit).sort((a,b)=>a.date-b.date),slots=8;let cheapest=null,priciest=null;for(let i=0;i+slots<=future.length;i++){let valid=true,sum=0;for(let j=0;j<slots;j++){if(j&&future[i+j].date.getTime()-future[i+j-1].date.getTime()!==QUARTER){valid=false;break;}sum+=future[i+j].price;}if(!valid)continue;const item={start:future[i].date,end:new Date(future[i+slots-1].date.getTime()+QUARTER),average:sum/slots};if(!cheapest||item.average<cheapest.average)cheapest=item;if(!priciest||item.average>priciest.average)priciest=item;}const tile=(label,item,kind)=>item?'<div class="tip-tile"><small>'+label+'</small><div class="tip-time '+kind+'">'+fiTime(item.start)+'–'+fiTime(item.end)+'</div><div class="tip-price">'+fmt(item.average)+' keskihinta</div><div class="note">'+fiDateTime(item.start)+' · 2 tuntia</div></div>':'<div class="tip-tile"><small>'+label+'</small><div class="note">Riittävän pitkää yhtenäistä hintajaksoa ei ole vielä julkaistu.</div></div>';target.innerHTML=tile('Edullisin 2 tunnin jakso',cheapest,'green')+tile('Kallein 2 tunnin jakso',priciest,'red');}
 async function load(){
  if(loading)return;
  loading=true;
@@ -524,7 +534,7 @@ async function load(){
   const chosen=current||past[0];
   if(!chosen)throw Error('Voimassa olevaa tai aiempaa varttihintaa ei löytynyt.');
   const avg=monthRows.reduce((s,x)=>s+x.price,0)/monthRows.length,diff=chosen.price-avg;
-  availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();refreshExpiredAlarmWindow();
+  availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();renderUsageTips();refreshExpiredAlarmWindow();
   const below=Math.abs(diff)<0.0001;
   $('current').innerHTML=fmt(chosen.price)+' <span class="unit">sis. ALV</span>';
   $('average').textContent=fmt(avg);
