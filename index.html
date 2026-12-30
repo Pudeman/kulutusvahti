@@ -44,8 +44,8 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 .axis-label{position:absolute;right:3px;transform:translateY(-50%)}
 .price-chart-scroll{overflow-x:auto;overflow-y:hidden;background:#111c2a;border-radius:12px;padding:12px 10px 8px;overscroll-behavior-x:contain;flex:1;min-width:0}
 .price-chart{height:190px;display:flex;align-items:stretch;gap:2px;min-width:100%;width:max-content;position:relative;background-image:linear-gradient(to top,transparent 0,transparent 100%)}
-.chart-gridline{position:absolute;left:0;right:0;height:1px;background:#aab7c855;z-index:1;pointer-events:none}
-.chart-gridline.major{height:2px;background:#dce8f888;z-index:3}
+.chart-gridline{position:absolute;left:0;right:0;height:1px;background:#aab7c855;z-index:3;pointer-events:none}
+.chart-gridline.major{height:2px;background:#dce8f888}
 .chart-column{align-self:flex-end;height:138px;margin-bottom:25px;width:5px;flex:0 0 5px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;z-index:2;margin-top:0;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
 .chart-column:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .chart-column.selected .chart-bar{outline:2px solid #fff;outline-offset:1px}
@@ -357,7 +357,7 @@ function renderPriceChart(){
  for(let v=5;v<=scaleMax;v+=5)levels.push(v);
  axis.innerHTML=levels.map(v=>'<span class="axis-label" style="top:'+(39+yFor(v))+'px">'+v+'</span>').join('');
  chart.style.width=Math.max(100,rows.length*7)+'px';
- const grid=levels.map(v=>'<div class="chart-gridline '+(v%10===5?'major':'')+'" style="bottom:'+(25+plotHeight-yFor(v))+'px"></div>').join('');
+ const grid=levels.map(v=>'<div class="chart-gridline '+(v%10===0?'major':'')+'" style="bottom:'+(25+plotHeight-yFor(v))+'px"></div>').join('');
  chart.innerHTML=grid+rows.map((x,i)=>{
   const delta=x.price-monthAverage;
   const color=Math.abs(delta)<0.0001?'var(--yellow)':delta<0?'var(--green)':'var(--red)';
