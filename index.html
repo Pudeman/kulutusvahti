@@ -148,6 +148,9 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
 
 <nav class="app-nav" aria-label="Päänavigointi"><button type="button" class="active" data-view="homeView" aria-current="page"><span class="nav-icon">⌂</span>Koti</button><button type="button" data-view="tipsView"><span class="nav-icon">✦</span>Vinkit</button><button type="button" data-view="timerView"><span class="nav-icon">◷</span>Ajastin</button><button type="button" data-view="trackingView"><span class="nav-icon">▥</span>Seuranta</button></nav>
 </main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 const BASE='https://public-data.volton.energy/v1/day-ahead-spot-fi/';
 const VAT=1.255, QUARTER=15*60*1000;
@@ -238,6 +241,33 @@ window.updateCozifyMeter=function(data){
   return JSON.stringify({ok:false,error:String(error)});
  }
 };
+
+// Firebase: kirjaudu anonyymisti ja kuuntele iPhonen lähettämää uusinta mittarilukemaa.
+const firebaseConfig = {
+ apiKey: "AIzaSyAjizg1HnUfsh0M3cXdcTUIQltE86l8qt4",
+ authDomain: "kulutusvahti-839e4.firebaseapp.com",
+ databaseURL: "https://kulutusvahti-839e4-default-rtdb.europe-west1.firebasedatabase.app",
+ projectId: "kulutusvahti-839e4",
+ storageBucket: "kulutusvahti-839e4.firebasestorage.app",
+ messagingSenderId: "548499793361",
+ appId: "1:548499793361:web:5a34e1cecc81a2c4922cf0"
+};
+firebase.initializeApp(firebaseConfig);
+firebase.auth().signInAnonymously()
+ .then(() => {
+  console.log('FIREBASE selainkirjautuminen OK');
+  firebase.database().ref('meters/latest').on('value', snapshot => {
+   const meter = snapshot.val();
+   if (!meter || typeof meter.power !== 'number' || typeof meter.energy !== 'number') return;
+   const result = JSON.parse(window.updateCozifyMeter({
+    power: meter.power,
+    energy: meter.energy
+   }));
+   if (!result.ok) console.error('FIREBASE mittaritiedon näyttövirhe:', result);
+   else console.log('FIREBASE mittaritieto vastaanotettu:', meter.power, 'W,', meter.energy, 'kWh');
+  }, error => console.error('FIREBASE lukemisvirhe:', error));
+ })
+ .catch(error => console.error('FIREBASE selainkirjautuminen VIRHE:', error));
 
 let availableRows=[],monthAverage=null,loading=false;
 window.__kulutusvahtiWindows={};
