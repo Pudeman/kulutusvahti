@@ -355,7 +355,7 @@ function renderPriceChart(){
  const yFor=value=>plotHeight*(1-Math.max(0,Math.min(scaleMax,value))/scaleMax);
  const levels=[];
  for(let v=5;v<=scaleMax;v+=5)levels.push(v);
- axis.innerHTML=levels.map(v=>'<span class="axis-label" style="bottom:'+(25+plotHeight-yFor(v)+12)+'px">'+v+'</span>').join('');
+ axis.innerHTML=levels.map(v=>'<span class="axis-label" style="bottom:'+(25+plotHeight-yFor(v)-12)+'px">'+v+'</span>').join('');
  chart.style.width=Math.max(100,rows.length*7)+'px';
  const grid=levels.map(v=>'<div class="chart-gridline '+(v%10===0?'major':'')+'" style="bottom:'+(25+plotHeight-yFor(v))+'px"></div>').join('');
  chart.innerHTML=grid+rows.map((x,i)=>{
