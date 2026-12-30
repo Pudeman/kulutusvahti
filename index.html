@@ -41,7 +41,7 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 .legend-dot{display:inline-block;width:8px;height:8px;border-radius:2px}
 .chart-layout{display:flex;align-items:stretch;gap:5px}
 .price-axis{height:190px;width:28px;flex:0 0 28px;position:relative;color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
-.axis-label{position:absolute;right:3px;transform:translateY(50%)}
+.axis-label{position:absolute;right:3px;transform:translateY(-50%)}
 .price-chart-scroll{overflow-x:auto;overflow-y:hidden;background:#111c2a;border-radius:12px;padding:12px 10px 8px;overscroll-behavior-x:contain;flex:1;min-width:0}
 .price-chart{height:190px;display:flex;align-items:stretch;gap:2px;min-width:100%;width:max-content;position:relative;background-image:linear-gradient(to top,transparent 0,transparent 100%)}
 .chart-gridline{position:absolute;left:0;right:0;height:1px;background:#aab7c855;z-index:1;pointer-events:none}
@@ -355,9 +355,9 @@ function renderPriceChart(){
  const yFor=value=>plotHeight*(1-Math.max(0,Math.min(scaleMax,value))/scaleMax);
  const levels=[];
  for(let v=5;v<=scaleMax;v+=5)levels.push(v);
- axis.innerHTML=levels.map(v=>'<span class="axis-label" style="bottom:'+(25+plotHeight-yFor(v)-12)+'px">'+v+'</span>').join('');
+ axis.innerHTML=levels.map(v=>'<span class="axis-label" style="top:'+(39+yFor(v))+'px">'+v+'</span>').join('');
  chart.style.width=Math.max(100,rows.length*7)+'px';
- const grid=levels.map(v=>'<div class="chart-gridline '+(v%10===0?'major':'')+'" style="bottom:'+(25+plotHeight-yFor(v))+'px"></div>').join('');
+ const grid=levels.map(v=>'<div class="chart-gridline '+(v%10===5?'major':'')+'" style="bottom:'+(25+plotHeight-yFor(v))+'px"></div>').join('');
  chart.innerHTML=grid+rows.map((x,i)=>{
   const delta=x.price-monthAverage;
   const color=Math.abs(delta)<0.0001?'var(--yellow)':delta<0?'var(--green)':'var(--red)';
