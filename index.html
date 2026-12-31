@@ -50,7 +50,25 @@ a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:
 .chart-bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;pointer-events:none}
 .chart-tick{height:24px;width:38px;font-size:9px;line-height:11px;font-weight:700;color:#e5edf8;text-align:center;white-space:nowrap;position:absolute;bottom:-24px;left:-16px;pointer-events:none}.chart-day-line{position:absolute;left:0;bottom:0;height:138px;border-left:1px dashed #dce8f8aa;pointer-events:none}
 .chart-caption{margin-top:25px;font-size:12px;min-height:36px}
-body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom:24px}.app-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#101827f2;border-top:1px solid #344256;backdrop-filter:blur(16px)}.app-nav button{margin:0;padding:9px 3px 7px;border-radius:12px;background:transparent;color:#9eafc4;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.app-nav button .nav-icon{font-size:19px;line-height:1}.app-nav button.active{background:#26384d;color:#eaf3ff}.view[hidden]{display:none}.tip-settings{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;padding:14px;background:#111c2a;border-radius:14px}.tip-settings label{display:flex;align-items:center;gap:9px;font-size:14px}.tip-settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.tip-target-input{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.tip-target-input input{width:105px;background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.tip-target-input input:disabled{opacity:.5}.tip-windows{display:grid;grid-template-columns:1fr;gap:10px}.tip-tile{background:#111c2a;border-radius:15px;padding:15px;min-width:0}.tip-tile small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.tip-time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.tip-price{font-size:14px;color:var(--muted);margin-top:5px}@media(max-width:360px){.app-nav button{font-size:10px}.app-nav button .nav-icon{font-size:17px}.card{padding:18px}}</style>
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom:24px}.app-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#101827f2;border-top:1px solid #344256;backdrop-filter:blur(16px)}.app-nav button{margin:0;padding:9px 3px 7px;border-radius:12px;background:transparent;color:#9eafc4;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.app-nav button .nav-icon{font-size:19px;line-height:1}.app-nav button.active{background:#26384d;color:#eaf3ff}.view[hidden]{display:none}.tip-settings{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;padding:14px;background:#111c2a;border-radius:14px}.tip-settings label{display:flex;align-items:center;gap:9px;font-size:14px}.tip-settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.tip-target-input{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.tip-target-input input{width:105px;background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.tip-target-input input:disabled{opacity:.5}.tip-windows{display:grid;grid-template-columns:1fr;gap:10px}.tip-tile{background:#111c2a;border-radius:15px;padding:15px;min-width:0}.tip-tile small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.tip-time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.tip-price{font-size:14px;color:var(--muted);margin-top:5px}@media(max-width:360px){.app-nav button{font-size:10px}.app-nav button .nav-icon{font-size:17px}.card{padding:18px}}
+/* Hintahälytykset */
+.price-alert-card{scroll-margin-top:12px}
+.price-alert-card h2{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.price-alert-option{background:#111c2a;border:1px solid #344256;border-radius:14px;padding:13px;margin:10px 0}
+.price-alert-option label{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.price-alert-option input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}
+.price-alert-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.price-alert-row .price-alert-input{margin-left:auto;width:92px;max-width:100%}
+.price-alert-input,.price-alert-lead{background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px 10px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.price-alert-input:disabled{opacity:.5}
+.price-alert-lead{width:100%;margin-top:7px}
+.price-alert-card button:disabled{opacity:.5}
+.price-alert-preview{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.price-alert-result{background:#111c2a;border-radius:12px;padding:12px;line-height:1.55;font-size:13px}
+.price-alert-result strong{display:block;font-size:14px;margin-bottom:4px}
+.price-alert-result .note{margin:0}
+.price-alert-status{min-height:20px;margin:8px 0 0}
+</style>
 </head>
 <body><main>
 <div class="eyebrow">Sähkön spot-hinnan seuranta</div>
@@ -83,7 +101,41 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom
 </section>
 <div class="footer">Hintatiedot: Volton Public Data API · Tarkistaa uusimman hintasyötteen 5 minuutin välein sovelluksen ollessa auki. Päiväarkistot tallennetaan laitteelle ja haetaan uudelleen vain tarvittaessa. Hintalähde päivittyy yleensä tunnin välein.</div>
 </section>
-<section class="view" id="tipsView" hidden><section class="card"><strong>Käyttöaikavinkit</strong><p class="note">Tavoitehinta on oletuksena tämän kuun julkaistujen varttihintojen keskiarvo. Voit asettaa sitä alemman oman rajan. Raja koskee kaikkia viikonpäiviä ja kellonaikoja.</p><div class="tip-settings"><label for="customTipTargetEnabled"><input id="customTipTargetEnabled" type="checkbox"> Käytä omaa tavoitehintaa</label><div class="tip-target-input"><input id="customTipTarget" type="number" min="0" step="0.01" inputmode="decimal" disabled aria-label="Oma tavoitehinta senttiä kilowattitunnilta"><span>snt/kWh</span></div></div><p class="note" id="tipTargetDescription">Tavoitehinta seuraa automaattisesti kuukauden keskihintaa.</p><div id="usageTips" class="tip-windows"><div class="tip-tile"><div class="note">Haetaan hintatietoja…</div></div></div><p class="note">Näytössä ovat kaikki tiedossa olevien tulevien varttihintojen yhtenäiset jaksot, joiden jokaisen vartin hinta on enintään tavoitehinta. Kalliimpi vartti tai puuttuva hintatieto katkaisee jakson. Valitse sopivan mittainen jakso tarkemmin Ajastinapurissa.</p></section></section>
+<section class="view" id="tipsView" hidden><section class="card"><strong>Käyttöaikavinkit</strong><p class="note">Tavoitehinta on oletuksena tämän kuun julkaistujen varttihintojen keskiarvo. Voit asettaa sitä alemman oman rajan. Raja koskee kaikkia viikonpäiviä ja kellonaikoja.</p><div class="tip-settings"><label for="customTipTargetEnabled"><input id="customTipTargetEnabled" type="checkbox"> Käytä omaa tavoitehintaa</label><div class="tip-target-input"><input id="customTipTarget" type="number" min="0" step="0.01" inputmode="decimal" disabled aria-label="Oma tavoitehinta senttiä kilowattitunnilta"><span>snt/kWh</span></div></div><p class="note" id="tipTargetDescription">Tavoitehinta seuraa automaattisesti kuukauden keskihintaa.</p><div id="usageTips" class="tip-windows"><div class="tip-tile"><div class="note">Haetaan hintatietoja…</div></div></div><p class="note">Näytössä ovat kaikki tiedossa olevien tulevien varttihintojen yhtenäiset jaksot, joiden jokaisen vartin hinta on enintään tavoitehinta. Kalliimpi vartti tai puuttuva hintatieto katkaisee jakson. Valitse sopivan mittainen jakso tarkemmin Ajastinapurissa.</p></section>
+<section class="card price-alert-card" id="priceAlertsCard" aria-labelledby="priceAlertsTitle">
+  <h2 id="priceAlertsTitle">Hintahälytykset</h2>
+  <p class="note">Valitse hintarajat, joista haluat ilmoituksen. Ennuste näyttää seuraavat rajanylitykset tai -alitukset. Hinnat sisältävät ALV:n.</p>
+  <p class="note">Asetusten ja ennusteen testiversio. Puhelimen ja kellon ilmoitukset eivät vielä ole käytössä.</p>
+  <form id="priceAlertForm" novalidate>
+    <div class="price-alert-option">
+      <label class="green" for="priceAlertLowEnabled"><input type="checkbox" id="priceAlertLowEnabled"> Halvan sähkön hälytys</label>
+      <div class="price-alert-row">
+        <label for="priceAlertLow" style="font-size:13px;font-weight:500">Hinta alittaa</label>
+        <input class="price-alert-input" type="text" inputmode="decimal" id="priceAlertLow" value="3" maxlength="16" disabled>
+        <span>snt/kWh</span>
+      </div>
+    </div>
+    <div class="price-alert-option">
+      <label class="red" for="priceAlertHighEnabled"><input type="checkbox" id="priceAlertHighEnabled"> Kalliin sähkön hälytys</label>
+      <div class="price-alert-row">
+        <label for="priceAlertHigh" style="font-size:13px;font-weight:500">Hinta ylittää</label>
+        <input class="price-alert-input" type="text" inputmode="decimal" id="priceAlertHigh" value="20" maxlength="16" disabled>
+        <span>snt/kWh</span>
+      </div>
+    </div>
+    <label class="note" for="priceAlertLead">Ilmoituksen ennakkoaika</label>
+    <select class="price-alert-lead" id="priceAlertLead">
+      <option value="0">Hinnan vaihtuessa</option>
+      <option value="15" selected>15 minuuttia ennen</option>
+      <option value="30">30 minuuttia ennen</option>
+      <option value="60">60 minuuttia ennen</option>
+    </select>
+    <button type="submit" id="priceAlertSave">Tallenna asetukset</button>
+    <p class="price-alert-status note" id="priceAlertSaveStatus" role="status"></p>
+  </form>
+  <div id="priceAlertPreview" class="price-alert-preview" aria-live="polite"></div>
+</section>
+</section>
 <section class="view" id="timerView" hidden>
 <section class="card" aria-live="polite">
 <strong>Halvin sopiva aikaikkuna</strong>
@@ -667,6 +719,7 @@ async function load(){
   if(!chosen)throw Error('Voimassa olevaa tai aiempaa varttihintaa ei löytynyt.');
   const avg=monthRows.reduce((s,x)=>s+x.price,0)/monthRows.length,diff=chosen.price-avg;
   availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();renderUsageTips();refreshExpiredAlarmWindow();
+  window.dispatchEvent(new Event('kulutusvahtiPricesUpdated'));
   const below=Math.abs(diff)<0.0001;
   $('current').innerHTML=fmt(chosen.price)+' <span class="unit">sis. ALV</span>';
   $('average').textContent=fmt(avg);  $('difference').textContent=(diff>0?'+':'')+diff.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt';
@@ -913,6 +966,203 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
   setInterval(refreshAge, 5000);
   document.addEventListener('visibilitychange', refreshAge);
   connect();
+})();
+</script>
+
+<!-- Hintahälytysten asetukset ja ennuste. Erillinen nykyisestä ajastimesta. -->
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const form = byId('priceAlertForm');
+  if (!form) return;
+  const key = 'kulutusvahtiPriceAlertsV1';
+  const defaultSettings = {lowEnabled:false, low:3, highEnabled:false, high:20, leadMinutes:15};
+  const quarter = 900000;
+  const allowedLeads = [0,15,30,60];
+  const lowEnabled = byId('priceAlertLowEnabled');
+  const highEnabled = byId('priceAlertHighEnabled');
+  const lowInput = byId('priceAlertLow');
+  const highInput = byId('priceAlertHigh');
+  const leadInput = byId('priceAlertLead');
+  const saveStatus = byId('priceAlertSaveStatus');
+  const preview = byId('priceAlertPreview');
+
+  function validThreshold(value) {
+    return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 100000;
+  }
+
+  function readSettings() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key));
+      if (!raw || typeof raw !== 'object') return {...defaultSettings};
+      const next = {
+        lowEnabled:raw.lowEnabled === true,
+        low:validThreshold(raw.low) ? raw.low : defaultSettings.low,
+        highEnabled:raw.highEnabled === true,
+        high:validThreshold(raw.high) ? raw.high : defaultSettings.high,
+        leadMinutes:allowedLeads.includes(raw.leadMinutes) ? raw.leadMinutes : defaultSettings.leadMinutes
+      };
+      if (next.lowEnabled && next.highEnabled && next.low >= next.high) {
+        next.lowEnabled = false;
+        next.highEnabled = false;
+      }
+      return next;
+    } catch (error) {
+      return {...defaultSettings};
+    }
+  }
+
+  const numberFormat = new Intl.NumberFormat('fi-FI', {useGrouping:false,maximumFractionDigits:2});
+  const timeFormat = new Intl.DateTimeFormat('fi-FI', {
+    timeZone:'Europe/Helsinki', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+  const price = value => numberFormat.format(value) + ' snt/kWh';
+  const time = timestamp => timeFormat.format(new Date(timestamp));
+  let saved = readSettings();
+  let lastPreview = '';
+
+  function parseThreshold(text) {
+    const normalized = text.trim().replace(/\u2212/g, '-').replace(',', '.');
+    if (!/^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(normalized)) return null;
+    const value = Number(normalized);
+    return validThreshold(value) ? value : null;
+  }
+
+  function syncFields() {
+    lowEnabled.checked = saved.lowEnabled;
+    highEnabled.checked = saved.highEnabled;
+    lowInput.value = numberFormat.format(saved.low);
+    highInput.value = numberFormat.format(saved.high);
+    leadInput.value = String(saved.leadMinutes);
+    syncDisabled();
+  }
+
+  function syncDisabled() {
+    lowInput.disabled = !lowEnabled.checked;
+    highInput.disabled = !highEnabled.checked;
+  }
+
+  function message(text, isError=false) {
+    saveStatus.textContent = text;
+    saveStatus.className = 'price-alert-status note' + (isError ? ' red' : '');
+  }
+
+  // Hälytys vain rajan ylitys-/alitushetkellä, ei jokaisella vartilla.
+  // Tuntemattoman tai puuttuvan edellisen vartin perusteella ei päätellä rajanylitystä.
+  function findCrossings(rows, now, settings) {
+    const byTime = new Map();
+    for (const row of rows) {
+      const ts = row.date instanceof Date ? row.date.getTime() : NaN;
+      if (Number.isFinite(ts) && Number.isFinite(row.price)) byTime.set(ts,row.price);
+    }
+    const starts = [...byTime.keys()].filter(ts => ts > now).sort((a,b) => a-b);
+    const result = [];
+    for (const ts of starts) {
+      if (!byTime.has(ts-quarter)) continue;
+      const previous = byTime.get(ts-quarter);
+      const current = byTime.get(ts);
+      const kind = settings.lowEnabled && previous >= settings.low && current < settings.low
+        ? 'low'
+        : settings.highEnabled && previous <= settings.high && current > settings.high
+          ? 'high' : null;
+      if (!kind) continue;
+      const threshold = kind === 'low' ? settings.low : settings.high;
+      const inside = value => kind === 'low' ? value < threshold : value > threshold;
+      let end = ts + quarter;
+      while (byTime.has(end) && inside(byTime.get(end))) end += quarter;
+      result.push({kind,start:ts,end,price:current,
+        notificationAt:Math.max(now,ts-settings.leadMinutes*60000),
+        leadElapsed:ts-settings.leadMinutes*60000 <= now});
+    }
+    return result;
+  }
+
+  function previewLines(rows, now, settings) {
+    if (!settings.lowEnabled && !settings.highEnabled) return [{
+      title:'Hintahälytykset pois käytöstä', detail:'Valitse haluamasi hälytys ja tallenna asetukset.', color:'secondary'
+    }];
+    const crossings = findCrossings(rows,now,settings);
+    return ['low','high'].filter(kind=>settings[kind+'Enabled']).map(kind=>{
+      const title = kind === 'low' ? 'Halpa sähkö' : 'Kallis sähkö';
+      const color = kind === 'low' ? 'green' : 'red';
+      const next = crossings.find(event=>event.kind===kind);
+      const threshold = settings[kind];
+      if (!next) return {title,color,detail: rows.length
+        ? 'Julkaistuissa tulevissa hinnoissa ei ole tiedossa uutta ' + (kind==='low'?'alitusta.':'ylitystä.')
+        : 'Odotetaan hintatietoja…'};
+      return {title,color,detail:time(next.start)+' – '+time(next.end)+' · '+price(next.price)+' jakson alussa',
+        notice:next.leadElapsed ? 'Ennakkoaika on jo alkanut.' : 'Suunniteltu ilmoitusaika '+time(next.notificationAt)};
+    });
+  }
+
+  function renderPreview() {
+    const rows = typeof availableRows !== 'undefined' && Array.isArray(availableRows) ? availableRows : [];
+    const items = previewLines(rows,Date.now(),saved);
+    // Ei toisteta samaa aria-live-ilmoitusta ajastimen joka kierroksella.
+    const fingerprint = JSON.stringify(items);
+    if (fingerprint === lastPreview) return;
+    lastPreview = fingerprint;
+    preview.replaceChildren();
+    for (const item of items) {
+      const box = document.createElement('div');
+      box.className = 'price-alert-result';
+      const title = document.createElement('strong');
+      title.className = item.color === 'secondary' ? 'note' : item.color;
+      title.textContent = item.title;
+      const detail = document.createElement('div');
+      detail.textContent = item.detail;
+      box.append(title,detail);
+      if (item.notice) {
+        const note = document.createElement('p');
+        note.className = 'note';
+        note.textContent = item.notice;
+        box.append(note);
+      }
+      preview.append(box);
+    }
+  }
+
+  function dirty() {
+    syncDisabled();
+    message('Tallentamattomia muutoksia.');
+  }
+
+  form.addEventListener('input',dirty);
+  form.addEventListener('change',dirty);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const low = lowEnabled.checked ? parseThreshold(lowInput.value) : saved.low;
+    const high = highEnabled.checked ? parseThreshold(highInput.value) : saved.high;
+    const leadMinutes = Number(leadInput.value);
+    if (low === null || high === null || !allowedLeads.includes(leadMinutes)) {
+      message('Syötä kelvollinen hintaraja (enintään kaksi desimaalia).',true);
+      return;
+    }
+    if (lowEnabled.checked && highEnabled.checked && low >= high) {
+      message('Halvan sähkön rajan täytyy olla pienempi kuin kalliin sähkön raja.',true);
+      return;
+    }
+    const next = {lowEnabled:lowEnabled.checked,low,highEnabled:highEnabled.checked,high,leadMinutes};
+    try {
+      localStorage.setItem(key,JSON.stringify(next));
+    } catch (error) {
+      message('Asetusten tallennus ei onnistunut tällä laitteella.',true);
+      return;
+    }
+    saved = next;
+    syncFields();
+    message('Asetukset tallennettu tähän laitteeseen.');
+    renderPreview();
+  });
+
+  syncFields();
+  renderPreview();
+  window.addEventListener('kulutusvahtiPricesUpdated',renderPreview);
+  document.addEventListener('visibilitychange',()=>{
+    if (document.visibilityState==='visible') renderPreview();
+  });
+  setInterval(renderPreview,30000);
 })();
 </script>
 </body></html>
