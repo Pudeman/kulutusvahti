@@ -1096,9 +1096,26 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
     });
   }
 
+  let lastNativePlan = '';
   function renderPreview() {
     const rows = typeof availableRows !== 'undefined' && Array.isArray(availableRows) ? availableRows : [];
-    const items = previewLines(rows,Date.now(),saved);
+    const now = Date.now();
+    const bridge = window.webkit?.messageHandlers?.kulutusvahtiPriceAlerts;
+    if (bridge) {
+      const plan = JSON.stringify({
+        version:1, lowEnabled:saved.lowEnabled, highEnabled:saved.highEnabled,
+        leadMinutes:saved.leadMinutes,
+        pricesAvailable:rows.some(row => row.date instanceof Date && row.date.getTime() >= now-900000 && Number.isFinite(row.price)),
+        events:findCrossings(rows,now,saved).map(event=>({
+          kind:event.kind,start:event.start,price:event.price,threshold:saved[event.kind]
+        }))
+      });
+      if (plan !== lastNativePlan) {
+        try { bridge.postMessage(plan); lastNativePlan = plan; }
+        catch (error) { console.warn('Hintahälytysten lähetys epäonnistui',error); }
+      }
+    }
+    const items = previewLines(rows,now,saved);
     // Ei toisteta samaa aria-live-ilmoitusta ajastimen joka kierroksella.
     const fingerprint = JSON.stringify(items);
     if (fingerprint === lastPreview) return;
