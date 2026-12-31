@@ -636,6 +636,11 @@ function showView(viewId){document.querySelectorAll('.view').forEach(v=>{const a
  const entered=Number($('customTipTarget').value);
  return enabled&&Number.isFinite(entered)&&entered>=0?entered:monthAverage;
 }
+function tipAverageDifference(average){
+ const diff=average-monthAverage;
+ if(Math.round(Math.abs(diff)*100)===0)return 'Sama kuin kuukauden keskihinta';
+ return fmt(Math.abs(diff))+(diff<0?' alle kuukauden keskihinnan':' yli kuukauden keskihinnan');
+}
 function renderUsageTips(){
  const target=$('usageTips');
  if(!target||monthAverage===null)return;
@@ -646,8 +651,8 @@ function renderUsageTips(){
  const entered=Number(input.value);
  const targetPrice=enabled&&Number.isFinite(entered)&&entered>=0?entered:monthAverage;
  $('tipTargetDescription').textContent=enabled
-  ?'Oma tavoitehinta: '+fmt(targetPrice)+' snt/kWh. Kuukauden keskiarvo: '+fmt(monthAverage)+' snt/kWh.'
-  :'Kuukauden keskihinta ja käytössä oleva tavoitehinta: '+fmt(monthAverage)+' snt/kWh.';
+  ?'Oma tavoitehinta: '+fmt(targetPrice)+'. Kuukauden keskiarvo: '+fmt(monthAverage)+'.'
+  :'Kuukauden keskihinta ja käytössä oleva tavoitehinta: '+fmt(monthAverage)+'.';
  if(!availableRows.length){
   target.innerHTML='<div class="tip-tile"><div class="note">Tulevia julkaistuja varttihintoja ei ole vielä saatavilla.</div></div>';
   return;
@@ -673,7 +678,7 @@ function renderUsageTips(){
   target.innerHTML='<div class="tip-tile"><strong>Ei sopivia aikaikkunoita</strong><p class="note">Tiedossa olevissa tulevissa varttihinnoissa ei ole yhtenäistä jaksoa, jonka jokaisen vartin hinta olisi enintään tavoitehinta.</p></div>';
   return;
  }
- target.innerHTML=windows.map((item,index)=>'<div class="tip-tile"><small>Sopiva aikaikkuna '+(index+1)+'</small><div class="tip-time green">'+fiDateTime(item.start)+'–'+fiTime(item.end)+'</div><div class="tip-price">Keskihinta '+fmt(item.average)+' snt/kWh</div><div class="note">'+durationText(item.count*15)+' · '+item.count+' varttia</div></div>').join('');
+ target.innerHTML=windows.map((item,index)=>'<div class="tip-tile"><small>Sopiva aikaikkuna '+(index+1)+'</small><div class="tip-time green">'+fiDateTime(item.start)+'–'+fiTime(item.end)+'</div><div class="tip-price">Keskihinta '+fmt(item.average)+'</div><div class="'+(Math.round((item.average-monthAverage)*100)===0?'note':item.average<monthAverage?'green':'red')+'">'+tipAverageDifference(item.average)+'</div><div class="note">'+durationText(item.count*15)+' · '+item.count+' varttia</div></div>').join('');
 }
 
 $('customTipTargetEnabled').addEventListener('change',()=>{const enabled=$('customTipTargetEnabled').checked;$('customTipTarget').disabled=!enabled;if(enabled&&!$('customTipTarget').value&&monthAverage!==null)$('customTipTarget').value=monthAverage.toFixed(2);try{localStorage.setItem('kulutusvahtiCustomTipTargetEnabled',String(enabled));if(enabled)localStorage.setItem('kulutusvahtiCustomTipTarget',$('customTipTarget').value);}catch(e){}renderUsageTips();});
