@@ -3,451 +3,1188 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111b24">
-<title>Thermia Monitor</title>
-<link rel="icon" type="image/png" sizes="32x32" href="./thermia-favicon.png?v=1">
-<link rel="apple-touch-icon" sizes="180x180" href="./thermia-apple-touch.png?v=1">
-<meta name="apple-mobile-web-app-title" content="Thermia Monitor">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kulutusvahti">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Kulutusvahti</title>
 <style>
-:root{
-  color-scheme:dark;--bg:#0e161e;--panel:#17232d;--panel2:#1d2c37;--line:#2c3d49;--text:#f2f7fa;--muted:#a1b3c0;
-  --mint:#68e0bd;--orange:#ffc080;--blue:#8fc9fa;--violet:#c3b0f8;--radius:18px;
-  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-synthesis:none;
-}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 74% -20%,#19333a 0%,transparent 55%),var(--bg);color:var(--text);min-height:100vh}
-button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-.wrap{max-width:1180px;padding:0 28px;margin:auto}.topbar{border-bottom:1px solid var(--line);background:#101b24d9}.topbar .wrap{display:flex;justify-content:space-between;align-items:center;min-height:78px;gap:20px}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}.mark{width:42px;height:42px;display:grid;place-items:center;background:var(--mint);color:#142d2a;border-radius:12px;font-size:26px;font-weight:700;flex:none}.brand strong{font-size:20px;letter-spacing:-.7px;display:block}.brand small{color:var(--muted);font-size:12px}
-.nav{display:flex;gap:22px;font-size:13px;font-weight:600;color:var(--muted)}.nav a{text-decoration:none;white-space:nowrap}.nav a:hover{color:var(--mint)}
-main{padding-top:30px!important;padding-bottom:38px!important}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:650}h1{font-size:clamp(28px,4vw,36px);line-height:1.13;letter-spacing:-1.3px;margin:6px 0 0}.source{font-size:12px;color:var(--muted);text-align:right;line-height:1.6}
-.notice{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #6b5439;background:#3a2f21;border-radius:12px;color:#ffdeaa;font-size:13px;line-height:1.5;margin-bottom:22px}.notice strong{color:#fff1d2}.noticeMark{height:25px;width:25px;flex:none;display:grid;place-items:center;border:1px solid #a87d45;border-radius:50%;font-weight:700}
-.overview{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:13px;margin-bottom:30px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}.status{background:linear-gradient(145deg,#173b39,#172832 76%);border-color:#315650;position:relative;overflow:hidden}.status::after{content:"";position:absolute;right:-28px;bottom:-45px;width:145px;height:145px;border:1px solid #6ce2bd20;border-radius:50%;box-shadow:0 0 0 20px #6ce2bd0b,0 0 0 40px #6ce2bd08;pointer-events:none}.label{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px}.statusline{display:flex;align-items:center;gap:8px;color:var(--mint);font-size:14px;font-weight:650;position:relative;z-index:1}.dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #68e0bd1c;flex:none}.status h2{margin:11px 0 6px;font-size:25px;letter-spacing:-.7px;line-height:1.16;position:relative;z-index:1}.status small{color:#b4ccc9;font-size:12px;position:relative;z-index:1}
-.value{font-size:clamp(29px,3.8vw,40px);font-weight:670;letter-spacing:-1.6px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}.unit{font-size:15px;letter-spacing:0;font-weight:500;color:var(--muted);margin-left:3px}.sub{color:var(--muted);font-size:12px;line-height:1.4;margin-top:8px}.warm{color:var(--orange)}.cool{color:var(--blue)}.mint{color:var(--mint)}
-.section-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 12px}.section-title h2{font-size:20px;letter-spacing:-.45px;margin:0}.section-title span{font-size:12px;color:var(--muted)}section{scroll-margin-top:16px;margin-bottom:28px}.temp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.temp-card{padding:18px 19px 16px}.cardhead{display:flex;align-items:center;gap:10px;margin-bottom:16px}.cardhead h3{margin:0;font-size:15px;font-weight:650}.symbol{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#293b40;color:var(--mint);font-size:19px;flex:none}.symbol.heat{background:#47392e;color:var(--orange)}.symbol.earth{background:#273c50;color:var(--blue)}.symbol.water{background:#38324c;color:var(--violet)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair>div+div{border-left:1px solid var(--line);padding-left:12px}.pair .value{font-size:29px;letter-spacing:-.9px}.pair .unit{font-size:13px}.pair .label{margin-bottom:5px;font-size:12px}
-.divline{height:1px;background:var(--line);margin:14px 0 10px}.detailrow{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px}.detailrow b{color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
-.chart-panel{padding:20px 20px 14px}.chart-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.chart-title{font-size:15px;font-weight:650}.chart-sub{font-size:12px;color:var(--muted);margin-top:5px}.segmented{display:flex;gap:3px;background:#0f1b24;border:1px solid var(--line);border-radius:10px;padding:3px}.segmented button{background:transparent;border:0;border-radius:7px;min-width:44px;padding:7px 10px;font-size:12px;color:var(--muted)}.segmented button[aria-pressed=true]{background:#31464f;color:var(--text);font-weight:650}.legend{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 13px}.legend button{background:transparent;border:1px solid var(--line);padding:7px 10px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:7px}.legend button[aria-pressed=false]{opacity:.47}.swatch{width:9px;height:9px;border-radius:50%;background:var(--swatch);flex:none}.chartbox{position:relative;height:260px;min-width:0}canvas{display:block;width:100%;height:100%}.chart-caption{margin-top:10px;color:var(--muted);font-size:11px;line-height:1.5}.chart-caption span{color:var(--text)}
-.runtime{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.runtime .value{font-size:28px;letter-spacing:-.8px}.runtime .label{min-height:30px;margin-bottom:8px}.footer{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}.footer strong{color:var(--text);font-weight:600}.track{height:5px;background:#34424a;border-radius:3px;margin-top:12px;overflow:hidden}.fill{height:100%;background:var(--mint);border-radius:3px;width:0%}.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(min-width:1050px){.status{min-height:155px}.overview .panel{padding:21px}}
-@media(max-width:850px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.temp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.runtime{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{gap:14px}.chartbox{height:230px}}
-@media(max-width:540px){.wrap{padding-left:15px;padding-right:15px}.topbar .wrap{min-height:68px}.brand strong{font-size:18px}.mark{width:36px;height:36px;font-size:23px}.nav{display:none}main{padding-top:21px!important}.heading{align-items:flex-start}.source{max-width:120px}.overview{gap:9px;margin-bottom:24px}.panel{padding:14px;border-radius:14px}.status{grid-column:span 2}.status h2{font-size:25px}.overview .panel:last-child{grid-column:span 2}.temp-grid{grid-template-columns:1fr;gap:10px}.temp-card{padding:16px}.pair .value{font-size:32px}.runtime{gap:9px}.runtime .value{font-size:25px}.runtime .label{min-height:0}.chart-panel{padding:14px 10px}.chart-top,.legend,.chart-caption{padding-inline:3px}.chartbox{height:214px}.section-title h2{font-size:18px}.section-title span{font-size:11px}.notice{font-size:12px}.source{font-size:11px}}
-@media(prefers-reduced-motion:no-preference){button{transition:background .15s,opacity .15s}}
-
-[hidden]{display:none!important}
-.auth-panel{max-width:560px;margin:32px auto 90px;padding:25px}.auth-panel h2{margin:0 0 8px;font-size:23px;letter-spacing:-.4px}.auth-panel p{color:var(--muted);font-size:14px;line-height:1.55}.auth-form{display:grid;gap:12px;margin-top:20px}.auth-form label{font-size:13px;font-weight:600;color:var(--muted);display:grid;gap:6px}.auth-form input{font:inherit;color:var(--text);background:#101b24;border:1px solid var(--line);border-radius:9px;padding:12px;min-width:0;width:100%;font-size:16px}.auth-form input:focus{outline:2px solid var(--mint);outline-offset:1px}.action{font:inherit;font-weight:650;font-size:14px;background:var(--mint);color:#142d2a;border:none;border-radius:9px;padding:12px 16px}.action:disabled{opacity:.5;cursor:default}.action.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.auth-state{font-size:13px;min-height:20px;color:var(--muted);line-height:1.5}.auth-state.error{color:#ffb5a7}.account-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}.account-row .action{padding:7px 12px;font-size:12px}.account-row .auth-state{min-height:0}.notice.ok{color:#bceee1;background:#183830;border-color:#315650}.notice.ok strong{color:#e2fff7}.notice.danger{color:#ffbcb0;background:#412827;border-color:#78433c}.notice.warn{color:#ffdeaa;background:#3a2f21;border-color:#6b5439}.notice strong{color:inherit}.status[data-stale="true"]::after{display:none}.status[data-stale="true"]{background:var(--panel);border-color:var(--line)}
-
-/* A full-card colour for the heat pump's reported state; text and symbol
-   remain informative even without colour perception. */
-.status{
-  --state-accent:#c0c9d4;--state-start:#29323d;--state-end:#1b2632;--state-edge:#455362;--state-glow:#c0c9d420;
-  background:linear-gradient(145deg,var(--state-start),var(--state-end) 95%);
-  border-color:var(--state-edge);
-  min-height:172px;
-}
-.status[data-state="heat"]{--state-accent:#69e4ab;--state-start:#174434;--state-end:#1a302b;--state-edge:#39765a;--state-glow:#69e4ab23}
-.status[data-state="water"]{--state-accent:#ffb66b;--state-start:#4b301d;--state-end:#302820;--state-edge:#966338;--state-glow:#ffb66b24}
-.status[data-state="idle"]{--state-accent:#c0c9d4;--state-start:#303b48;--state-end:#202b36;--state-edge:#596777;--state-glow:#c0c9d41e}
-.status[data-state="transition"]{--state-accent:#85c5ff;--state-start:#193b58;--state-end:#1e2d40;--state-edge:#467cad;--state-glow:#85c5ff24}
-.status[data-state="heater"]{--state-accent:#ffdb59;--state-start:#4c421a;--state-end:#302d20;--state-edge:#8a7930;--state-glow:#ffdb5924}
-.status[data-state="alarm"]{--state-accent:#ff9898;--state-start:#54282d;--state-end:#38252b;--state-edge:#ad535b;--state-glow:#ff989828}
-.status .status-header{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
-.status .status-header .label{margin:0;color:#d0dbe2}
-.status-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;color:var(--state-accent);background:var(--state-glow);font-size:26px;font-weight:650;font-family:Arial,sans-serif;line-height:1}
-.status h2{color:var(--state-accent);margin:10px 0 9px;overflow-wrap:anywhere;line-height:1.16}
-.status .statusline{color:#f2f7fa;line-height:1.35}
-.status .dot{background:var(--state-accent);box-shadow:0 0 0 4px var(--state-glow)}
-.status small{display:block;color:#ced8e0;line-height:1.45;margin-top:8px;overflow-wrap:anywhere}
-.status::after{border-color:var(--state-glow);box-shadow:0 0 0 20px var(--state-glow),0 0 0 40px var(--state-glow);opacity:.37}
-.status[data-stale="true"]{--state-accent:#c0c9d4;--state-start:#29323d;--state-end:#1b2632;--state-edge:#455362;--state-glow:#c0c9d420;background:var(--panel);border-color:var(--line)}
-.status[data-stale="true"] .statusline{color:var(--muted)}
-@media(max-width:540px){.status{min-height:0}.status-icon{width:37px;height:37px;font-size:23px}.status h2{font-size:25px}}
-
-/* Intrinsic flex layout: place timing next to the status text when it fits,
-   otherwise wrap the complete timing group below it. */
-.status-body{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
-.status-core{flex:1 1 max-content;min-width:0;max-width:100%}
-.status-core .statusline{overflow-wrap:anywhere}
-.status-timing{flex:1 1 190px;min-width:min(100%,190px);max-width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;padding:8px 10px;border:1px solid var(--state-glow);border-radius:11px;background:#101b242f}
-.status-time-cell{min-width:0;display:grid;gap:4px;align-content:start}
-.status-time-label{font-size:11px;line-height:1.2;color:#c0d0d5;overflow-wrap:anywhere}
-.status-time-value{font-size:17px;font-weight:650;line-height:1.2;letter-spacing:-.3px;font-variant-numeric:tabular-nums;color:#f2f7fa;overflow-wrap:anywhere}
-#state-duration{color:var(--state-accent)}
-.status[data-stale="true"] .status-time-value{color:var(--muted)}
-.overview .track{width:100%;max-width:none}
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--muted:#aab7c8;--green:#19b879;--red:#f05d63;--yellow:#f3bd4f}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#17263a,#0d1421 65%);color:#f5f7fb;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:30px 0 28px}.eyebrow{color:#9fb0c4;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+h1{font-size:29px;margin:7px 0 4px}.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+.card{background:rgba(27,39,56,.94);border:1px solid #344256;border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 12px 35px #0003}
+.status{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:8px 12px;border-radius:30px;background:#344256}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--yellow)}.price{font-size:54px;font-weight:800;letter-spacing:-.05em;margin:12px 0 0;font-variant-numeric:tabular-nums}.unit{font-size:15px;color:var(--muted);font-weight:500;letter-spacing:0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.metric{background:#111c2a;border-radius:15px;padding:14px}.metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.metric strong{font-size:20px;font-variant-numeric:tabular-nums}
+.green{color:var(--green)}.red{color:var(--red)}.neutral{color:var(--yellow)}
+.note{color:var(--muted);font-size:13px;line-height:1.55}.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin-top:18px}
+button{border:0;border-radius:13px;padding:13px 16px;font-weight:700;font-size:15px;background:#dce8f8;color:#142033;width:100%;margin-top:12px}
+a{color:#a9d2ff}.footer{color:#8190a4;font-size:11px;line-height:1.5;text-align:center;padding:12px}
+.range-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.range-value{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:#7eb8ff;margin:18px 0 8px}.deadline-setting{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding:13px 14px;background:#111c2a;border-radius:13px}.deadline-setting label{font-size:14px;color:var(--muted)}input[type=time],input[type=date]{background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px 10px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color-scheme:dark}.deadline-inputs{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.deadline-inputs input[type=time]{width:105px}.day-choice{display:flex;gap:6px}.day-choice button{width:auto;margin:0;padding:9px 12px;border:1px solid #52647c;background:#26364b;color:#dce8f8;font-size:14px}.day-choice button.active{background:#dce8f8;color:#142033;border-color:#dce8f8}.result-box{background:#111c2a;border-radius:15px;padding:16px;margin-top:16px;border:1px solid transparent}.result-box.alternative-window{background:#202d40;border:1px solid #6b819e}.result-box.no-window{background:#3b2029;border:1px solid #f05d63;box-shadow:0 0 0 2px #f05d6333,0 0 18px #f05d6340;animation:warningPulse 2s ease-in-out infinite}.result-box.good-window{background:#173b31;border:1px solid #19b879;box-shadow:0 0 0 2px #19b87933,0 0 18px #19b87940;animation:successPulse 2s ease-in-out infinite}@keyframes successPulse{0%,100%{box-shadow:0 0 0 2px #19b87926,0 0 12px #19b87926}50%{box-shadow:0 0 0 3px #19b87970,0 0 22px #19b87960}}.result-time{font-size:22px;font-weight:800;margin:6px 0}.result-price{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.result-box small{color:var(--muted)}
+.alarm-select{width:auto;margin:14px 0 0;padding:10px 14px;background:#263b53;color:#e8f2ff;border:1px solid #6b819e;font-size:13px}
+.alarm-select.selected{background:#174936;border-color:var(--green);color:#9ff0cb}
+.alarm-card .alarm-toggle{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:700}
+.alarm-card input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.alarm-lead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:13px}
+.alarm-lead-options{display:flex;gap:7px}
+.alarm-lead-options button{width:auto;margin:0;padding:8px 13px;background:#26364b;color:#dce8f8;border:1px solid #52647c;font-size:13px}
+.alarm-lead-options button.active{background:#dce8f8;color:#142033;border-color:#dce8f8}
+.alarm-summary{margin-top:12px;padding:12px;background:#111c2a;border-radius:12px;color:var(--muted);font-size:13px;line-height:1.5}
+#message{font-size:13px;color:var(--muted);margin-top:10px}
+.chart-heading{display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;gap:12px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 8px;color:var(--muted);font-size:11px}
+.chart-legend span{display:inline-flex;align-items:center;gap:5px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:2px}.chart-layout{display:flex;align-items:stretch;gap:5px}
+.price-axis{height:190px;width:28px;flex:0 0 28px;position:relative;color:var(--muted);font-size:9px;font-variant-numeric:tabular-nums}
+.axis-label{position:absolute;right:3px;transform:translateY(-50%)}
+.price-chart-scroll{overflow-x:auto;overflow-y:hidden;background:#111c2a;border-radius:12px;padding:12px 10px 8px;overscroll-behavior-x:contain;flex:1;min-width:0}
+.price-chart{height:190px;display:flex;align-items:stretch;gap:2px;min-width:100%;width:max-content;position:relative;background-image:linear-gradient(to top,transparent 0,transparent 100%)}
+.chart-gridline{position:absolute;left:0;right:0;height:1px;background:#aab7c855;z-index:3;pointer-events:none}
+.chart-gridline.major{height:2px;background:#dce8f888}
+.chart-column{align-self:flex-end;height:138px;margin-bottom:25px;width:5px;flex:0 0 5px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;z-index:2;margin-top:0;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation}
+.chart-column:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.chart-column.selected .chart-bar{outline:2px solid #fff;outline-offset:1px}
+.chart-bar{width:100%;min-height:2px;border-radius:3px 3px 0 0;pointer-events:none}
+.chart-tick{height:24px;width:38px;font-size:9px;line-height:11px;font-weight:700;color:#e5edf8;text-align:center;white-space:nowrap;position:absolute;bottom:-24px;left:-16px;pointer-events:none}.chart-day-line{position:absolute;left:0;bottom:0;height:138px;border-left:1px dashed #dce8f8aa;pointer-events:none}
+.chart-caption{margin-top:25px;font-size:12px;min-height:36px}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}main{padding-bottom:24px}.app-nav{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:#101827f2;border-top:1px solid #344256;backdrop-filter:blur(16px)}.app-nav button{margin:0;padding:9px 3px 7px;border-radius:12px;background:transparent;color:#9eafc4;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.app-nav button .nav-icon{font-size:19px;line-height:1}.app-nav button.active{background:#26384d;color:#eaf3ff}.view[hidden]{display:none}.tip-settings{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;padding:14px;background:#111c2a;border-radius:14px}.tip-settings label{display:flex;align-items:center;gap:9px;font-size:14px}.tip-settings input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.tip-target-input{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.tip-target-input input{width:105px;background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.tip-target-input input:disabled{opacity:.5}.tip-windows{display:grid;grid-template-columns:1fr;gap:10px}.tip-tile{background:#111c2a;border-radius:15px;padding:15px;min-width:0}.tip-tile small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.tip-time{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.tip-price{font-size:14px;color:var(--muted);margin-top:5px}@media(max-width:360px){.app-nav button{font-size:10px}.app-nav button .nav-icon{font-size:17px}.card{padding:18px}}
+/* Hintahälytykset */
+.price-alert-card{scroll-margin-top:12px}
+.price-alert-card h2{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.price-alert-option{background:#111c2a;border:1px solid #344256;border-radius:14px;padding:13px;margin:10px 0}
+.price-alert-option label{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px}
+.price-alert-option input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}
+.price-alert-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.price-alert-row .price-alert-input{margin-left:auto;width:92px;max-width:100%}
+.price-alert-input,.price-alert-lead{background:#26364b;color:#fff;border:1px solid #52647c;border-radius:9px;padding:9px 10px;font:700 16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.price-alert-input:disabled{opacity:.5}
+.price-alert-lead{width:100%;margin-top:7px}
+.price-alert-card button:disabled{opacity:.5}
+.price-alert-preview{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.price-alert-result{background:#111c2a;border-radius:12px;padding:12px;line-height:1.55;font-size:13px}
+.price-alert-result strong{display:block;font-size:14px;margin-bottom:4px}
+.price-alert-result .note{margin:0}
+.price-alert-status{min-height:20px;margin:8px 0 0}
 </style>
 </head>
-<body>
-<header class="topbar"><div class="wrap">
-  <div class="brand"><div class="mark" aria-hidden="true">≈</div><div><strong>Thermia Monitor</strong><small>Calibra Eco 8 · Maalämpö</small></div></div>
-  <nav class="nav" id="nav" aria-label="Sivun osiot" hidden><a href="#yhteenveto">Yhteenveto</a><a href="#lampotilat">Lämpötilat</a><a href="#historia">Historia</a><a href="#kayntiajat">Käyntiajat</a></nav>
-</div></header>
-<main class="wrap">
-  <div class="heading" id="yhteenveto"><div><div class="eyebrow">Maalämpöpumppu</div><h1>Tilannekuva</h1></div><div class="source" id="source">Suojattu näkymä<br>Kirjaudu sisään</div></div>
-  
-  <article class="panel auth-panel" id="login-panel">
-    <h2>Kirjaudu sisään</h2>
-    <p>Lämpöpumpun mittaustiedot näkyvät vain kirjautuneelle lukijalle.</p>
-    <form class="auth-form" id="login-form">
-      <label>Sähköposti<input id="login-email" type="email" autocomplete="username" required></label>
-      <label>Salasana<input id="login-password" type="password" autocomplete="current-password" required></label>
-      <button id="login-button" class="action" type="submit" disabled>Kirjaudu</button>
-    </form>
-    <p id="auth-message" class="auth-state" role="status">Muodostetaan turvallista yhteyttä…</p>
-    <button id="retry-button" class="action secondary" type="button" hidden>Lataa uudelleen</button>
-  </article>
-  <div id="dashboard" hidden>
-  <div class="account-row"><span class="auth-state" id="account-status">Kirjautunut</span><button type="button" class="action secondary" id="logout-button">Kirjaudu ulos</button></div>
-  <div class="notice warn" id="notice" role="status"><div class="noticeMark" aria-hidden="true">i</div><div id="notice-text">Odotetaan ensimmäistä mittausta.</div></div>
-
-  <section class="overview" aria-label="Tärkeimmät tiedot">
-    <article class="panel status" id="status-card" data-state="neutral" data-stale="true">
-      <div class="status-header"><p class="label">Toimintatila</p><span id="status-icon" class="status-icon" aria-hidden="true">?</span></div>
-      <h2 id="operation">Odotetaan mittausta</h2>
-      <div class="status-body">
-        <div class="status-core">
-          <div class="statusline" id="operating-status"><span class="dot" aria-hidden="true"></span><span id="compressor-status">–</span></div>
-          <small id="smart-mode">–</small>
-        </div>
-        <div class="status-timing" aria-label="Toimintatilan aloitus ja kesto">
-          <div class="status-time-cell"><span class="status-time-label" id="state-start-label">Alkanut klo</span><strong class="status-time-value" id="state-start">–</strong></div>
-          <div class="status-time-cell"><span class="status-time-label" id="state-duration-label">Kesto</span><strong class="status-time-value" id="state-duration">–</strong></div>
-        </div>
-      </div>
-    </article>
-    <article class="panel"><p class="label">Ulkolämpötila</p><div class="value cool" id="outdoor">–</div><div class="sub">Ulkoilma</div></article>
-    <article class="panel"><p class="label">Käyttövesi</p><div class="value warm" id="hotWaterTop">–</div><div class="sub">Varaajan yläosa</div></article>
-    <article class="panel"><p class="label">Kompressorin kuormitus</p><div class="value mint" id="compressorPercent">–</div><div class="track" aria-hidden="true"><div class="fill" id="compressor-bar"></div></div><div class="sub" id="compressor-speed">–</div></article>
-  </section>
-  <section id="lampotilat" aria-labelledby="temp-title">
-    <div class="section-title"><h2 id="temp-title">Lämpötilat</h2><span>Lauhdutin ja maapiiri</span></div>
-    <div class="temp-grid">
-      <article class="panel temp-card"><div class="cardhead"><div class="symbol heat" aria-hidden="true">≋</div><h3>Lämmitysvesi</h3></div><div class="pair"><div><p class="label">Lauhdutin, meno</p><div class="value warm" id="supply">–</div></div><div><p class="label">Lauhdutin, paluu</p><div class="value" id="return">–</div></div></div><div class="divline"></div><div class="detailrow"><span>Lämpötilaero</span><b id="heating-delta">–</b></div></article>
-      <article class="panel temp-card"><div class="cardhead"><div class="symbol earth" aria-hidden="true">↕</div><h3>Maapiiri</h3></div><div class="pair"><div><p class="label">Tuleva liuos</p><div class="value cool" id="brineIn">–</div></div><div><p class="label">Lähtevä liuos</p><div class="value" id="brineOut">–</div></div></div><div class="divline"></div><div class="detailrow"><span>Lämpötilaero</span><b id="brine-delta">–</b></div></article>
-      <article class="panel temp-card"><div class="cardhead"><div class="symbol water" aria-hidden="true">◉</div><h3>Käyttövesivaraaja</h3></div><div class="pair"><div><p class="label">Yläosa</p><div class="value warm" id="tank-top">–</div></div><div><p class="label">Alaosa</p><div class="value" id="hotWaterBottom">–</div></div></div><div class="divline"></div><div class="detailrow"><span>Kuuma kaasu</span><b id="hotGas">–</b></div></article>
-    </div>
-  </section>
-  <section id="historia" aria-labelledby="history-title">
-    <div class="section-title"><h2 id="history-title">Lämpötilahistoria</h2><span id="history-source">Tämän istunnon mittaukset</span></div>
-    <article class="panel chart-panel"><div class="chart-top"><div><div class="chart-title">Lämpötilat °C</div><div class="chart-sub" id="chart-subtitle">Viimeiset 24 tuntia</div></div><div class="segmented" role="group" aria-label="Aikajakso"><button type="button" data-hours="6" aria-pressed="false">6 h</button><button type="button" data-hours="12" aria-pressed="false">12 h</button><button type="button" data-hours="24" aria-pressed="true">24 h</button></div></div>
-    <div class="legend" role="group" aria-label="Näytettävät lämpötilat"><button type="button" data-series="supply" aria-pressed="true"><span class="swatch" style="--swatch:#ffc080"></span>Menovesi</button><button type="button" data-series="hotWaterTop" aria-pressed="true"><span class="swatch" style="--swatch:#c3b0f8"></span>Käyttövesi</button><button type="button" data-series="outdoor" aria-pressed="true"><span class="swatch" style="--swatch:#8fc9fa"></span>Ulkolämpötila</button><button type="button" data-series="brineIn" aria-pressed="false"><span class="swatch" style="--swatch:#68e0bd"></span>Maapiiri</button></div>
-    <div class="chartbox"><canvas id="chart" role="img" aria-label="Lämpötilahistorian kuvaaja"></canvas></div><div class="chart-caption" id="chart-caption" aria-live="polite"></div></article>
-  </section>
-  <section id="kayntiajat" aria-labelledby="runtime-title"><div class="section-title"><h2 id="runtime-title">Käyntiaikalaskurit</h2><span>Kumulatiiviset tunnit</span></div>
-    <div class="runtime"><article class="panel"><p class="label">Kompressori yhteensä</p><div class="value" id="totalHours">–</div></article><article class="panel"><p class="label">Käyttöveden tuotanto</p><div class="value" id="dhwHours">–</div></article><article class="panel"><p class="label">Ulkoinen lisälämmitys</p><div class="value" id="backupHours">–</div></article><article class="panel"><p class="label">Kompressorin kierrosluku</p><div class="value" id="rpm">–</div></article></div>
-  </section>
+<body><main>
+<div class="eyebrow">Sähkön spot-hinnan seuranta</div>
+<h1>Kulutusvahti</h1>
+<p class="sub">Sähkön hinta haltuun – oikeaan aikaan ja helposti</p>
+<section class="view" id="homeView">
+<section class="card" aria-live="polite">
+<div id="status" class="status"><span class="dot"></span><span>Haetaan hintatietoja…</span></div>
+<div class="price" id="current">– <span class="unit">snt/kWh</span></div>
+<div class="note" id="period">Nykyinen / viimeisin julkaistu 15 minuutin hinta, sis. ALV 25,5 %</div>
+<div class="compare">
+<div class="metric"><small>Tämän kuun keskiarvo</small><strong id="average">–</strong></div>
+<div class="metric"><small>Ero keskiarvoon</small><strong id="difference">–</strong></div>
+</div>
+<div class="meta"><span id="updated">Päivitetään…</span><span id="count">–</span></div>
+<button id="refresh" type="button">Päivitä hinta</button>
+<div id="message" role="status"></div>
+<div class="chart-heading"><strong>Tiedossa olevat varttihinnat</strong><span class="note">snt/kWh</span></div>
+<div class="chart-legend"><span><i class="legend-dot" style="background:var(--green)"></i>Alle keskiarvon</span><span><i class="legend-dot" style="background:var(--red)"></i>Yli keskiarvon</span><span><i class="legend-dot" style="background:var(--yellow)"></i>Sama</span></div>
+<div class="chart-layout">
+  <div id="priceAxis" class="price-axis" aria-hidden="true"></div>
+  <div class="price-chart-scroll" aria-label="Varttihintojen pylväsdiagrammi">
+    <div id="priceChart" class="price-chart"><div class="note">Hintakaavio latautuu…</div></div>
   </div>
-  <footer class="footer"><span><strong>Thermia Monitor</strong> · v0.4</span><span>Vain tietojen näyttö · Ei laiteohjausta</span></footer>
+</div><p class="note chart-caption" id="chartCaption" aria-live="polite">Valitse pylväs, niin näet sen vartin hinnan ja ajankohdan.</p>
+</section><section class="card">
+<strong>Miten värit toimivat?</strong>
+<p class="note"><span class="green">Vihreä</span>: varttihinta on kuukauden keskiarvoa edullisempi. <span class="red">Punainen</span>: varttihinta on keskiarvoa kalliimpi.</p>
+<p class="note">Vertailu käyttää kuukauden julkaistujen varttihintojen tavallista keskiarvoa. Se ei ole sähkönmyyjän laskutus- tai kulutuspainotettu keskihinta eikä lue kodin sähkönkulutusta. Näyttöhinnassa on mukana 25,5 % ALV.</p>
+</section>
+<div class="footer">Hintatiedot: Volton Public Data API · Tarkistaa uusimman hintasyötteen 5 minuutin välein sovelluksen ollessa auki. Päiväarkistot tallennetaan laitteelle ja haetaan uudelleen vain tarvittaessa. Hintalähde päivittyy yleensä tunnin välein.</div>
+</section>
+<section class="view" id="tipsView" hidden><section class="card"><strong>Käyttöaikavinkit</strong><p class="note">Tavoitehinta on oletuksena tämän kuun julkaistujen varttihintojen keskiarvo. Voit asettaa sitä alemman oman rajan. Raja koskee kaikkia viikonpäiviä ja kellonaikoja.</p><div class="tip-settings"><label for="customTipTargetEnabled"><input id="customTipTargetEnabled" type="checkbox"> Käytä omaa tavoitehintaa</label><div class="tip-target-input"><input id="customTipTarget" type="number" min="0" step="0.01" inputmode="decimal" disabled aria-label="Oma tavoitehinta senttiä kilowattitunnilta"><span>snt/kWh</span></div></div><p class="note" id="tipTargetDescription">Tavoitehinta seuraa automaattisesti kuukauden keskihintaa.</p><div id="usageTips" class="tip-windows"><div class="tip-tile"><div class="note">Haetaan hintatietoja…</div></div></div><p class="note">Näytössä ovat kaikki tiedossa olevien tulevien varttihintojen yhtenäiset jaksot, joiden jokaisen vartin hinta on enintään tavoitehinta. Kalliimpi vartti tai puuttuva hintatieto katkaisee jakson. Valitse sopivan mittainen jakso tarkemmin Ajastinapurissa.</p></section>
+<section class="card price-alert-card" id="priceAlertsCard" aria-labelledby="priceAlertsTitle">
+  <h2 id="priceAlertsTitle">Hintahälytykset</h2>
+  <p class="note">Valitse hintarajat, joista haluat ilmoituksen. Ennuste näyttää seuraavat rajanylitykset tai -alitukset. Hinnat sisältävät ALV:n.</p>
+  <p class="note">Asetusten ja ennusteen testiversio. Puhelimen ja kellon ilmoitukset eivät vielä ole käytössä.</p>
+  <form id="priceAlertForm" novalidate>
+    <div class="price-alert-option">
+      <label class="green" for="priceAlertLowEnabled"><input type="checkbox" id="priceAlertLowEnabled"> Halvan sähkön hälytys</label>
+      <div class="price-alert-row">
+        <label for="priceAlertLow" style="font-size:13px;font-weight:500">Hinta alittaa</label>
+        <input class="price-alert-input" type="text" inputmode="decimal" id="priceAlertLow" value="3" maxlength="16" disabled>
+        <span>snt/kWh</span>
+      </div>
+    </div>
+    <div class="price-alert-option">
+      <label class="red" for="priceAlertHighEnabled"><input type="checkbox" id="priceAlertHighEnabled"> Kalliin sähkön hälytys</label>
+      <div class="price-alert-row">
+        <label for="priceAlertHigh" style="font-size:13px;font-weight:500">Hinta ylittää</label>
+        <input class="price-alert-input" type="text" inputmode="decimal" id="priceAlertHigh" value="20" maxlength="16" disabled>
+        <span>snt/kWh</span>
+      </div>
+    </div>
+    <label class="note" for="priceAlertLead">Ilmoituksen ennakkoaika</label>
+    <select class="price-alert-lead" id="priceAlertLead">
+      <option value="0">Hinnan vaihtuessa</option>
+      <option value="15" selected>15 minuuttia ennen</option>
+      <option value="30">30 minuuttia ennen</option>
+      <option value="60">60 minuuttia ennen</option>
+    </select>
+    <button type="submit" id="priceAlertSave">Tallenna asetukset</button>
+    <p class="price-alert-status note" id="priceAlertSaveStatus" role="status"></p>
+  </form>
+  <div id="priceAlertPreview" class="price-alert-preview" aria-live="polite"></div>
+</section>
+</section>
+<section class="view" id="timerView" hidden>
+<section class="card" aria-live="polite">
+<strong>Halvin sopiva aikaikkuna</strong>
+<p class="note">Etsitään tulevista varttihinnoista yhtäjaksoinen jakso, jonka keskihinta ei ylitä tämän kuun keskihintaa.</p>
+<div class="range-head"><label for="duration">Aikaikkunan pituus</label><span class="range-value" id="durationLabel">1 h 30 min</span></div>
+<input id="duration" type="range" min="15" max="360" step="15" value="90">
+<div class="meta"><span>15 min</span><span>6 tuntia</span></div>
+<div class="deadline-setting">
+  <label for="startTime">Aikaisintaan</label>
+  <div class="deadline-inputs">
+    <div class="day-choice" role="group" aria-label="Aloituspäivä">
+      <button type="button" id="startToday" class="active" aria-pressed="true">Tänään</button>
+      <button type="button" id="startTomorrow" aria-pressed="false">Huomenna</button>
+    </div>
+    <input id="startTime" type="time" value="16:00" step="900" aria-label="Aikaisin aloitusaika">
+  </div>
+</div>
+<p class="note" id="startDay">Aloitus aikaisintaan tänään</p>
+<div class="deadline-setting">
+  <label for="deadline">Valmis viimeistään</label>
+  <div class="deadline-inputs">
+    <div class="day-choice" role="group" aria-label="Valmistumispäivä">
+      <button type="button" id="deadlineToday" class="active" aria-pressed="true">Tänään</button>
+      <button type="button" id="deadlineTomorrow" aria-pressed="false">Huomenna</button>
+    </div>
+    <input id="deadline" type="time" value="22:15" step="900" aria-label="Valmistumisaika">
+  </div>
+</div>
+<p class="note" id="deadlineDay">Valmis tänään</p>
+<div class="result-box" id="bestWindow"><small>Haetaan halvinta sopivaa ajankohtaa…</small>
+</div>
+<div class="result-box alternative-window" id="alternativeWindow" hidden></div><section class="card alarm-card" id="alarmCard">
+<strong>Hälytys</strong>
+<p class="note">Valitse ensin aikaikkuna hälytystä varten. Saat ilmoituksen 5, 10 tai 15 minuuttia ennen aikaikkunan alkua.</p>
+<div class="alarm-summary" id="alarmSummary">Et ole vielä valinnut aikaikkunaa hälytystä varten.</div>
+<label class="alarm-toggle"><input id="alarmEnabled" type="checkbox" disabled> <span>Anna hälytys</span></label>
+<div class="alarm-lead"><span>Ilmoitus ennen käynnistystä</span><div class="alarm-lead-options" role="group" aria-label="Hälytyksen ennakkoaika">
+<button type="button" data-alarm-lead="5">5 min</button><button type="button" data-alarm-lead="10">10 min</button><button type="button" data-alarm-lead="15" class="active">15 min</button>
+</div></div>
+</section>
+<p class="note" id="windowNote">Haku käyttää saatavilla olevia julkaistuja varttihintoja.</p>
+</section>
+</section>
+<section class="view" id="trackingView" hidden>
+<section class="card" aria-live="polite">
+<strong>Kodin sähkönkulutus</strong>
+<p class="note">Tiedot Cozify HAN -mittarilta. Päivitys noin 10 sekunnin välein iPhone-sovelluksen ollessa auki.</p>
+<div class="status" id="cozifyStatus"><span class="dot"></span><span>Odotetaan mittaritietoja…</span></div>
+<div class="compare">
+<div class="metric"><small>Hetkellinen teho</small><strong id="cozifyPower">– W</strong></div>
+<div class="metric"><small>Mittarin kokonaislukema</small><strong id="cozifyEnergy">– kWh</strong></div>
+<div class="metric"><small>Kulutus tänään</small><strong id="cozifyDaily">– kWh</strong></div>
+<div class="metric"><small>Viimeisin päivitys</small><strong id="cozifyUpdated">–</strong></div>
+</div>
+<p class="note" style="margin-top:14px">Päivän kulutus lasketaan päivän ensimmäisestä sovelluksen vastaanottamasta mittarilukemasta. Ensimmäinen lukema toimii päivän vertailutasona.</p>
+<button type="button" id="cozifyBrowserTest">Testaa mittariyhteys selaimessa</button>
+<p class="note" id="cozifyBrowserTestResult" role="status">Selainversion mittariyhteyttä ei ole vielä testattu.</p>
+</section>
+</section>
+
+
+
+<nav class="app-nav" aria-label="Päänavigointi"><button type="button" class="active" data-view="homeView" aria-current="page"><span class="nav-icon">⌂</span>Koti</button><button type="button" data-view="tipsView"><span class="nav-icon">✦</span>Vinkit</button><button type="button" data-view="timerView"><span class="nav-icon">◷</span>Ajastin</button><button type="button" data-view="trackingView"><span class="nav-icon">▥</span>Seuranta</button></nav>
 </main>
-<noscript><div class="wrap">Salli JavaScript kirjautuaksesi ja nähdäksesi mittaustiedot.</div></noscript>
 <script>
-"use strict";
-const $=id=>document.getElementById(id);
-const valid=Number.isFinite;
-const fmt=(v,digits=1)=>valid(v)?v.toLocaleString("fi-FI",{minimumFractionDigits:digits,maximumFractionDigits:digits}):"–";
-const delta=(a,b)=>valid(a)&&valid(b)?a-b:null;
-const series=[
- {key:"supply",name:"Menovesi",color:"#ffc080"},
- {key:"hotWaterTop",name:"Käyttövesi",color:"#c3b0f8"},
- {key:"outdoor",name:"Ulkolämpötila",color:"#8fc9fa"},
- {key:"brineIn",name:"Maapiiri",color:"#68e0bd"}
-];
-const selected=new Set(["supply","hotWaterTop","outdoor"]);
-let hours=24, history=[], latest=null, connected=false, signedIn=false, dataError="";
-const timeFmt=new Intl.DateTimeFormat("fi-FI",{timeZone:"Europe/Helsinki",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-const chartTime=new Intl.DateTimeFormat("fi-FI",{timeZone:"Europe/Helsinki",hour:"2-digit",minute:"2-digit"});
-function message(text,error=false){
- $("auth-message").textContent=text;
- $("auth-message").className="auth-state"+(error?" error":"");
-}
-function number(id,v,unit,digits=1){
- const n=$(id);n.textContent=fmt(v,digits);
- if(valid(v)){const u=document.createElement("span");u.className="unit";u.textContent=unit;n.append(u);}
-}
-function describeStatus(data,fresh){
- const d=data||{};
- const operation=typeof d.operation==="string"&&d.operation.trim()?d.operation:"Toimintatila tuntematon";
- const compressor=d.compressorRunning===true?"Kompressori käy":d.compressorRunning===false?"Kompressori pysähtynyt":"Kompressorin tila tuntematon";
- const details=[];
- if(valid(d.internalHeaterStep)&&d.internalHeaterStep>0)details.push("Sähkövastus: porras "+fmt(d.internalHeaterStep,0));
- if(d.externalHeaterActive===true)details.push("Ulkoinen lisälämmitys päällä");
- if(typeof d.smartMode==="string"&&d.smartMode)details.push(d.smartMode);
- if(!data)return {state:"neutral",icon:"?",title:"Odotetaan mittausta",subtitle:"Toimintatila ei vielä tiedossa",details:"Odotetaan mittausta tiedonlähettäjältä."};
- if(!fresh)return {state:"neutral",icon:"?",title:"Ei ajantasaista tietoa",subtitle:"Viimeisin mittaus",details:[operation,compressor,d.alarmActive===true?"Viimeksi ilmoitettu hälytys":null].filter(Boolean).join(" · ")};
- // Alarm always overrides auxiliary heat, which overrides the normal mode.
- if(d.alarmActive===true)return {state:"alarm",icon:"⚠︎",title:"Häiriötilanne",subtitle:"Aktiivinen hälytys",details:[operation,compressor,"Tarkista lämpöpumppu",...details].join(" · ")};
- if(d.externalHeaterActive===true||(valid(d.internalHeaterStep)&&d.internalHeaterStep>0))return {state:"heater",icon:"ϟ",title:"Lisälämmitys",subtitle:valid(d.internalHeaterStep)&&d.internalHeaterStep>0?"Sähkövastus käytössä":"Ulkoinen lisälämmitys käytössä",details:[operation,compressor,...details].join(" · ")};
- let state="idle",icon="☾",title=operation,subtitle=compressor;
- // Only an explicit, confirmed start signal may activate a startup label.
- // The current sender does not yet publish this field; rpm==0 alone is not proof.
- if(d.compressorStarting===true){state="transition";icon="↻";title="Käynnistymässä";details.unshift(operation);}
- else switch(d.operationCode){
-   case 4:state="heat";icon="⌂";break;
-   case 3:case 7:state="water";icon="♨";break;
-   case 98:case 100:break;
-   case 99:title="Lepotila";details.unshift("Ei lämmitystarvetta");break;
-   // Other documented modes remain readable; cooling/defrost use blue.
-   case 2:case 5:case 8:state="transition";icon=d.operationCode===2?"↻":"❄︎";break;
-   case 6:state="heat";icon="♨";break;
-   default:state="neutral";icon="?";break;
+const BASE='https://public-data.volton.energy/v1/day-ahead-spot-fi/';
+const VAT=1.255, QUARTER=15*60*1000;
+const $=id=>document.getElementById(id);function cozifyTodayKey(){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const v=Object.fromEntries(p.map(x=>[x.type,x.value]));
+ return v.year+'-'+v.month+'-'+v.day;}
+$('cozifyBrowserTest').addEventListener('click',async()=>{
+ const result=$('cozifyBrowserTestResult');
+ result.textContent='Yritetään hakea mittarin tietoja…';
+ try{
+  const response=await fetch('http://192.168.18.11/meter',{cache:'no-store'});
+  if(!response.ok)throw new Error('Mittari vastasi HTTP-tilalla '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.p)||!Number.isFinite(Number(data.ic)))throw new Error('Mittarin vastaus ei sisältänyt odotettuja p- ja ic-arvoja.');
+  const power=data.p.reduce((sum,value)=>sum+Number(value||0),0);
+  const update=JSON.parse(window.updateCozifyMeter({power,energy:Number(data.ic)}));
+  if(!update.ok)throw new Error(update.error||'Mittaritietojen näyttöpäivitys epäonnistui.');
+  result.textContent='Selainyhteys toimii. Mittari näyttää '+Math.round(power)+' W ja '+Number(data.ic).toLocaleString('fi-FI',{maximumFractionDigits:3})+' kWh.';
+ }catch(error){
+  console.error('COZIFY selainyhteystesti:',error);
+  result.textContent='Selain ei saanut luettua mittaria: '+(error.message||String(error))+'. Syynä voi olla HTTPS-sivun suojaus tai mittarin CORS-rajoitus.';
  }
- return {state,icon,title,subtitle,details:details.join(" · ")||"Lisätilat eivät saatavilla"};
-}
-const startedFmt=new Intl.DateTimeFormat("fi-FI",{timeZone:"Europe/Helsinki",hour:"2-digit",minute:"2-digit"});
-function visibleStateKey(d){
- if(!d)return null;
- if(d.alarmActive===true)return "alarm";
- if(d.externalHeaterActive===true||(valid(d.internalHeaterStep)&&d.internalHeaterStep>0))return "heater";
- if(d.compressorStarting===true)return "start";
- return Number.isInteger(d.operationCode)?"op:"+d.operationCode:null;
-}
-function isCurrentMeasurement(d){
- if(!d||!connected||dataError)return false;
- const now=Date.now(),t=Date.parse(d.measuredAt),updated=d.updatedAt;
- return valid(t)&&valid(updated)&&now-t<=120000&&now-updated<=120000&&now-t>=-60000&&now-updated>=-60000;
-}
-function formatStateDuration(milliseconds){
- const seconds=Math.max(0,Math.floor(milliseconds/1000));
- const days=Math.floor(seconds/86400),hours=Math.floor(seconds/3600)%24,minutes=Math.floor(seconds/60)%60,rest=seconds%60;
- const pad=n=>String(n).padStart(2,"0");
- if(days)return days+" vrk "+pad(hours)+":"+pad(minutes)+":"+pad(rest);
- if(hours)return hours+":"+pad(minutes)+":"+pad(rest);
- return minutes+" min "+pad(rest)+" s";
-}
-function renderTiming(data,fresh){
- const d=data||{},since=Date.parse(d.stateSince),measured=Date.parse(d.measuredAt);
- const known=fresh&&valid(since)&&valid(measured)&&since<=measured&&since<=Date.now()&&typeof d.stateKey==="string"&&d.stateKey===visibleStateKey(d);
- const confirmed=known&&d.stateSinceConfirmed===true;
- $("state-start-label").textContent=known&&!confirmed?"Havaittu klo":"Alkanut klo";
- $("state-duration-label").textContent=known&&!confirmed?"Kesto vähintään":"Kesto";
- $("state-start").textContent=known?startedFmt.format(since):"–";
- $("state-start").title=known?timeFmt.format(since):"";
- // Live elapsed time between measurements, while data remains fresh.
- $("state-duration").textContent=known?formatStateDuration(Date.now()-since):"–";
-}
-function renderStatusCard(data,fresh){
- const view=describeStatus(data,fresh),card=$("status-card");
- card.dataset.state=view.state;
- card.dataset.stale=String(!fresh);
- $("status-icon").textContent=view.icon;
- $("operation").textContent=view.title;
- $("compressor-status").textContent=view.subtitle;
- $("smart-mode").textContent=view.details;
- renderTiming(data,fresh);
-}
-function renderSnapshot(data){
- const d=data||{};
- // During reset or before freshness has been checked, keep the card neutral.
- renderStatusCard(data,false);
- for(const k of ["outdoor","hotWaterTop","supply","return","brineIn","brineOut","hotWaterBottom"])number(k,d[k],"°C");
- number("tank-top",d.hotWaterTop,"°C");number("compressorPercent",d.compressorPercent,"%",0);
- $("compressor-speed").textContent=valid(d.rpm)?fmt(d.rpm,0)+" r/min":"Kierrosluku ei saatavilla";
- $("compressor-bar").style.width=(valid(d.compressorPercent)?Math.max(0,Math.min(100,d.compressorPercent)):0)+"%";
- const diff=(a,b)=>valid(delta(a,b))?fmt(delta(a,b))+" °C":"–";
- $("heating-delta").textContent=diff(d.supply,d.return);
- $("brine-delta").textContent=diff(d.brineIn,d.brineOut);
- $("hotGas").textContent=valid(d.hotGas)?fmt(d.hotGas)+" °C":"–";
- for(const k of ["totalHours","dhwHours","backupHours"])number(k,d[k],"h",0);
- number("rpm",d.rpm,"r/min",0);
-}
-function notice(type, text){
- $("notice").className="notice "+type;
- // Avoid changing the ARIA status on each timer tick unless text changes.
- if($("notice-text").textContent!==text)$("notice-text").textContent=text;
-}
-function status(){
- if(!signedIn)return;
- const t=latest&&Date.parse(latest.measuredAt),updated=latest&&latest.updatedAt;
- const sampleValid=valid(t)&&valid(updated);
- let stale=true;
- if(sampleValid){
-   const age=Date.now()-t, uploadedAge=Date.now()-updated;
-   stale=age>120000||uploadedAge>120000||age< -60000||uploadedAge< -60000;
-   $("source").textContent="Mittaus "+timeFmt.format(t);
- }else $("source").textContent="Ei mittausta";
- renderStatusCard(latest,!!latest&&!stale&&connected&&!dataError);
- if(dataError){notice("danger",dataError);return;}
- if(!connected){notice("warn",latest?"Pilviyhteys katkesi – näytetään viimeksi vastaanotettu mittaus.":"Odotetaan Firebase-yhteyttä…");return;}
- if(!latest){notice("warn","Odotetaan ensimmäistä mittausta Mac miniltä.");return;}
- if(!sampleValid||stale){
-   notice("warn","Mittaus on vanhentunut tai sen aikaleima ei täsmää. Tarkista tiedonlähettäjä.");
-   return;
+});
+window.updateCozifyMeter=function(data){
+ try{
+  const power=Number(data?.power),energy=Number(data?.energy);
+  if(!Number.isFinite(power)||!Number.isFinite(energy)){
+   console.error('COZIFY: virheelliset mittariarvot',data);
+   return JSON.stringify({ok:false,error:'Virheelliset mittariarvot',data});
+  }
+
+  const powerEl=$('cozifyPower');
+  const energyEl=$('cozifyEnergy');
+  const dailyEl=$('cozifyDaily');
+  const updatedEl=$('cozifyUpdated');
+  const statusEl=$('cozifyStatus');
+
+  if(!powerEl||!energyEl||!dailyEl||!updatedEl||!statusEl){
+   console.error('COZIFY: näyttökenttä puuttuu');
+   return JSON.stringify({
+    ok:false,    error:'Näyttökenttä puuttuu',
+    fields:{
+     power:!!powerEl,energy:!!energyEl,daily:!!dailyEl,
+     updated:!!updatedEl,status:!!statusEl
+    }   });
+  }
+
+  powerEl.textContent=Math.round(power).toLocaleString('fi-FI')+' W';
+  energyEl.textContent=energy.toLocaleString('fi-FI',{
+   minimumFractionDigits:3,maximumFractionDigits:3
+  })+' kWh';
+
+  const dayKey=cozifyTodayKey();
+  const storageKey='kulutusvahtiCozifyDayStart:'+dayKey;
+  let start=energy;
+  try{
+   const stored=Number(localStorage.getItem(storageKey));
+   if(Number.isFinite(stored)&&stored>0&&energy>=stored)start=stored;
+   else localStorage.setItem(storageKey,String(energy));
+  }catch(storageError){
+   console.warn('COZIFY: paikallinen tallennus ei ole käytettävissä',storageError);
+  }
+
+  const daily=Math.max(0,energy-start);
+  dailyEl.textContent=daily.toLocaleString('fi-FI',{
+   minimumFractionDigits:3,maximumFractionDigits:3
+  })+' kWh';
+
+  const updated=new Intl.DateTimeFormat('fi-FI',{
+   timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',second:'2-digit'
+  }).format(new Date());
+  updatedEl.textContent=updated;
+  statusEl.innerHTML='<span class="dot" style="background:var(--green)"></span><span class="green">Yhteys toimii</span>';
+
+  const result={
+   ok:true,
+   power:powerEl.textContent,
+   energy:energyEl.textContent,
+   daily:dailyEl.textContent,   updated:updatedEl.textContent
+  };
+  window.__cozifyLastReceived={...result,raw:data};
+  console.info('COZIFY: näyttö päivitetty',result);
+  return JSON.stringify(result);
+ }catch(error){  console.error('COZIFY: näyttöpäivitys epäonnistui',error);
+  const statusEl=$('cozifyStatus');
+  if(statusEl)statusEl.textContent='Mittaritietojen näyttövirhe: '+error.message;
+  return JSON.stringify({ok:false,error:String(error)});
  }
- if(latest.alarmActive===true){notice("danger","Lämpöpumppu ilmoittaa aktiivisesta hälytyksestä. Tarkista pumpun näyttö.");return;}
- if(latest.readComplete!==true){notice("warn","Osittainen mittaus – jotkin arvot eivät olleet saatavilla.");return;}
- notice("ok",latest.alarmActive===false?"Ajantasainen mittaus · Ei aktiivisia hälytyksiä":"Ajantasainen mittaus · Hälytystila ei saatavilla");
-}
-function chart(){
- const c=$("chart"),box=c.getBoundingClientRect();
- if(box.width<1||box.height<1)return;
- const w=box.width,h=box.height,dpr=Math.min(window.devicePixelRatio||1,3);
- c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
- const ctx=c.getContext("2d");if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);
- const pad={left:35,right:15,top:15,bottom:29},width=w-pad.left-pad.right,height=h-pad.top-pad.bottom;
- const to=Date.now(),from=to-hours*3600000,points=history.filter(p=>p.time>=from&&p.time<=to+60000),active=series.filter(s=>selected.has(s.key));
- $("chart-subtitle").textContent="Viimeiset "+hours+" tuntia · istunnon mittaukset";
- const empty=text=>{ctx.fillStyle="#a1b3c0";ctx.font="12px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,w/2,h/2);$("chart-caption").textContent=text;};
- if(!active.length){empty("Valitse vähintään yksi lämpötila.");return;}
- const values=points.flatMap(p=>active.map(s=>p[s.key])).filter(valid);
- if(!values.length){empty("Odotetaan mittaushistoriaa.");return;}
- const lo=Math.min(...values),hi=Math.max(...values);
- const rawStep=Math.max(1,(hi-lo)/4),step=[1,2,5,10,20,50,100].find(s=>s>=rawStep)||100;
- const min=Math.floor(lo/step)*step,max=Math.max(min+step,Math.ceil(hi/step)*step);
- const x=t=>pad.left+Math.min(width,Math.max(0,(t-from)/(hours*3600000)*width));
- const y=v=>pad.top+(max-v)/(max-min)*height;
- ctx.font="11px -apple-system, BlinkMacSystemFont, sans-serif";ctx.textBaseline="middle";
- for(let v=min;v<=max;v+=step){
-   ctx.strokeStyle="#2c3d49";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.left,y(v));ctx.lineTo(w-pad.right,y(v));ctx.stroke();
-   ctx.fillStyle="#a1b3c0";ctx.textAlign="right";ctx.fillText(fmt(v,0)+"°",pad.left-7,y(v));
- }
- const ticks=w<420?3:6;
- for(let i=0;i<=ticks;i++){
-   const t=from+i*(hours*3600000/ticks);
-   ctx.textAlign=i===0?"left":i===ticks?"right":"center";ctx.fillStyle="#a1b3c0";ctx.fillText(chartTime.format(t),x(t),h-9);
- }
- for(const s of active){
-   ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=2.3;ctx.lineJoin="round";ctx.lineCap="round";
-   ctx.beginPath();let previous=null,last=null;
-   for(const p of points){
-     if(!valid(p[s.key])){previous=null;continue;}
-     if(previous&&p.time-previous.time<=120000)ctx.lineTo(x(p.time),y(p[s.key]));
-     else ctx.moveTo(x(p.time),y(p[s.key]));
-     previous=p;last=p;
-   }
-   ctx.stroke();
-   if(last){ctx.beginPath();ctx.arc(x(last.time),y(last[s.key]),3,0,Math.PI*2);ctx.fill();}
- }
- const range=active.map(s=>{const a=points.map(p=>p[s.key]).filter(valid);return a.length?s.name+" "+fmt(Math.min(...a))+"–"+fmt(Math.max(...a))+" °C":null;}).filter(Boolean);
- $("chart-caption").textContent=points.length+" mittausta tässä istunnossa. "+range.join(" · ");
- c.setAttribute("aria-label","Todelliset lämpötilamittaukset, "+hours+" tuntia: "+active.map(s=>s.name).join(", "));
-}
-function reset(){
- latest=null;history=[];dataError="";connected=false;
- renderSnapshot(null);chart();
-}
-function showAuth(user){
- signedIn=!!user;
- reset();
- $("login-panel").hidden=signedIn;$("dashboard").hidden=!signedIn;$("nav").hidden=!signedIn;
- $("source").textContent=signedIn?"Odotetaan mittausta":"Suojattu näkymä";
- if(signedIn){status();chart();}
-}
-function receive(data){
- if(!signedIn)return;
- dataError="";
- if(!data||typeof data!=="object"){latest=null;history=[];renderSnapshot(null);status();chart();return;}
- latest=data;renderSnapshot(data);
- const t=Date.parse(data.measuredAt);
- if(valid(t)&&t>=Date.now()-86400000&&t<=Date.now()+60000){
-   const point={time:t};
-   for(const s of series)point[s.key]=valid(data[s.key])?data[s.key]:null;
-   history=history.filter(p=>p.time!==t&&p.time>=Date.now()-86400000);
-   history.push(point);history.sort((a,b)=>a.time-b.time);history=history.slice(-3000);
- }
- status();chart();
-}
-function setConnection(value){connected=value===true;status();}
-function setError(text){dataError=text;latest=null;history=[];renderSnapshot(null);status();chart();}
-document.querySelectorAll("[data-hours]").forEach(b=>b.addEventListener("click",()=>{
- hours=Number(b.dataset.hours);document.querySelectorAll("[data-hours]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));chart();
-}));
-document.querySelectorAll("[data-series]").forEach(b=>b.addEventListener("click",()=>{
- const key=b.dataset.series;if(selected.has(key))selected.delete(key);else selected.add(key);
- b.setAttribute("aria-pressed",String(selected.has(key)));chart();
-}));
-$("login-form").addEventListener("submit",e=>e.preventDefault());
-$("retry-button").addEventListener("click",()=>location.reload());
-if("ResizeObserver" in window)new ResizeObserver(chart).observe($("chart").parentElement);
-else window.addEventListener("resize",chart);
-setInterval(()=>{if(signedIn){status();chart();}},15000);
-// Update the timer without repeatedly rebuilding the graph or changing state.
-setInterval(()=>{
- if(!signedIn)return;
- const fresh=isCurrentMeasurement(latest);
- if(($("status-card").dataset.stale==="true")===fresh)status();
- else renderTiming(latest,fresh);
-},1000);
-window.thermiaUI={message,showAuth,receive,setConnection,setError};
-</script>
-<script type="module">
-const ui=window.thermiaUI;
-const config={
- apiKey:"AIzaSyBRRSdOSWmOM9zfOiM-Igma9jyw4GJbX5I",
- authDomain:"thermia-monitor-64e24.firebaseapp.com",
- databaseURL:"https://thermia-monitor-64e24-default-rtdb.europe-west1.firebasedatabase.app",
- projectId:"thermia-monitor-64e24",
- storageBucket:"thermia-monitor-64e24.firebasestorage.app",
- messagingSenderId:"432813227928",
- appId:"1:432813227928:web:fb8a73519e771c6d12b5ed"
 };
-const byId=id=>document.getElementById(id);
-let stopData=null,stopConnection=null,generation=0;
-function unsubscribe(){
- generation++;
- if(stopData)stopData();
- if(stopConnection)stopConnection();
- stopData=stopConnection=null;
+
+let availableRows=[],monthAverage=null,loading=false;
+window.__kulutusvahtiWindows={};
+const ALARM_STORAGE_KEY='kulutusvahtiAlarm';
+function readAlarmState(){try{return JSON.parse(localStorage.getItem(ALARM_STORAGE_KEY))||{enabled:false,leadMinutes:15,window:null};}catch(e){return {enabled:false,leadMinutes:15,window:null};}}
+function saveAlarmState(state){try{localStorage.setItem(ALARM_STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+function alarmIsEnabled(){return !!readAlarmState().enabled;}
+function persistOptimizerSettings(){
+ if(!alarmIsEnabled())return;
+ try{
+  localStorage.setItem('kulutusvahtiStartDate',selectedStartDate);
+  localStorage.setItem('kulutusvahtiDeadlineDate',selectedDeadlineDate);
+  localStorage.setItem('kulutusvahtiStartTime',$('startTime').value);
+  localStorage.setItem('kulutusvahtiDeadlineTime',$('deadline').value);
+  localStorage.setItem('kulutusvahtiDuration',$('duration').value);
+ }catch(e){}
 }
-const errorText=e=>{
- const code=e&&e.code;
- if(["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-login-credentials"].includes(code))return "Sähköposti tai salasana on väärä.";
- if(code==="auth/too-many-requests")return "Liian monta yritystä. Yritä myöhemmin uudelleen.";
- if(code==="auth/network-request-failed")return "Internet-yhteys tai Firebase ei vastaa.";
- if(code==="auth/user-disabled")return "Käyttäjätunnus on poistettu käytöstä.";
- return "Kirjautuminen epäonnistui ("+(code||"tuntematon virhe")+").";
-};
+function clearOptimizerSettings(){
+ try{['kulutusvahtiStartDate','kulutusvahtiDeadlineDate','kulutusvahtiStartTime','kulutusvahtiDeadlineTime','kulutusvahtiDuration'].forEach(k=>localStorage.removeItem(k));}catch(e){}
+}
+function alarmOptionMarkup(key){return '<button type="button" class="alarm-select" data-alarm-option="'+key+'">Valitse tämä hälytykseen</button>';}
+function syncAlarmToNative(state){
+ const payload={enabled:!!state.enabled,leadMinutes:Number(state.leadMinutes)||15,window:state.window||null};
+ try{
+  const nativeHandler=window.webkit?.messageHandlers?.kulutusvahtiAlarm;
+  if(nativeHandler){
+   nativeHandler.postMessage(payload);
+   console.info('[Kulutusvahti] Asetukset välitetty iOS-sovellukselle.',payload);  }else{
+   console.info('[Kulutusvahti] Natiivia viestikanavaa ei ole tässä selainympäristössä.');
+  }
+  window.dispatchEvent(new CustomEvent('kulutusvahtiAlarmChange',{detail:payload}));
+ }catch(e){
+  console.warn('Hälytyksen välitys iOS-sovellukselle ei onnistunut.',e);
+ }}
+function renderAlarmControls(){
+ const state=readAlarmState(),toggle=$('alarmEnabled'),summary=$('alarmSummary');
+ toggle.disabled=!state.window;toggle.checked=!!state.enabled&&!!state.window;
+ document.querySelectorAll('[data-alarm-lead]').forEach(b=>b.classList.toggle('active',Number(b.dataset.alarmLead)===Number(state.leadMinutes||15)));
+ document.querySelectorAll('[data-alarm-option]').forEach(b=>{const chosen=!!state.window&&b.dataset.alarmOption===state.window.key;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen));b.textContent=chosen?'Valittu hälytykseen':'Valitse tämä hälytykseen';});
+ if(state.window)summary.innerHTML='<strong>'+(state.enabled?'Hälytys käytössä':'Valittu aikaikkuna')+'</strong><br>'+fiDateTime(new Date(state.window.start))+' – '+fiDateTime(new Date(state.window.end))+'<br>'+fmt(Number(state.window.average))+' · ilmoitus '+(state.leadMinutes||15)+' min ennen';
+ else summary.textContent='Et ole vielä valinnut aikaikkunaa hälytystä varten.';
+}
+const durationText=m=>m<60?m+' min':(Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''));
+const fiTime=d=>new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit'}).format(d);
+const fiDateTime=d=>new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);
+const fmt=n=>n.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh';
+const helsinkiParts=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return Object.fromEntries(p.map(x=>[x.type,x.value]));};
+async function getJson(url){
+ const r=await fetch(url+'?_='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw Error('Hintapalvelu vastasi '+r.status);
+ return r.json();
+}
+// Päiväarkistot ovat pääosin muuttumattomia. Säilytä ne paikallisesti,
+// jotta viiden minuutin päivitys hakee verkosta vain uusimman syötteen.
+async function getArchiveData(date,today){
+ const key='kulutusvahtiArchive:'+date;
+ const ttl=date===today?30*60*1000:30*24*60*60*1000;
+ let cached=null;
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw)cached=JSON.parse(raw);
+ }catch(e){}
+ if(cached&&Array.isArray(cached.rows)&&Date.now()-Number(cached.fetchedAt)<ttl)return {rows:cached.rows};
+ try{
+  const data=await getJson(BASE+date+'.json');
+  const rows=extractRows(data);  if(rows.length){
+   try{localStorage.setItem(key,JSON.stringify({fetchedAt:Date.now(),rows}));}catch(e){}
+  }
+  return data;
+ }catch(error){
+  if(cached&&Array.isArray(cached.rows)&&cached.rows.length)return {rows:cached.rows};
+  throw error;
+ }}
+function extractRows(data){return Array.isArray(data?.rows)?data.rows:Array.isArray(data)?data:[];}
+function priceOf(row){
+ const v=Number(row.price_eur_mwh);
+ return Number.isFinite(v)?v/10*VAT:null;
+}
+function monthKey(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit'}).format(d);}
+function helsinkiDateParts(date){
+ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ return Object.fromEntries(p.map(x=>[x.type,x.value]));
+}
+function helsinkiTimeParts(date){
+ const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Helsinki',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date);
+ return Object.fromEntries(p.map(x=>[x.type,x.value]));
+}
+function helsinkiLocalToDate(y,m,d,h,min){
+ const target=Date.UTC(y,m-1,d,h,min);
+ let result=target;
+ for(let i=0;i<3;i++){
+  const p=helsinkiDateParts(new Date(result)),t=helsinkiTimeParts(new Date(result));
+  const represented=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day),Number(t.hour),Number(t.minute));
+  result+=target-represented;
+ }
+ return new Date(result);
+}
+let selectedDeadlineDate='',selectedStartDate='';
+function isoDateFromParts(p){return p.year+'-'+p.month+'-'+p.day;}
+function shiftIsoDate(iso,days){
+ const [y,m,d]=iso.split('-').map(Number);
+ const date=new Date(Date.UTC(y,m-1,d+days));
+ return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
+}function initializeDeadlineDate(){
+ const today=isoDateFromParts(helsinkiDateParts(new Date()));
+ let savedDeadline=null,savedStart=null;
+ if(alarmIsEnabled()){
+  try{savedDeadline=localStorage.getItem('kulutusvahtiDeadlineDate');savedStart=localStorage.getItem('kulutusvahtiStartDate');}catch(e){}
+ }
+ selectedDeadlineDate=savedDeadline&&/^\d{4}-\d{2}-\d{2}$/.test(savedDeadline)&&savedDeadline>=today?savedDeadline:today;
+ selectedStartDate=savedStart&&/^\d{4}-\d{2}-\d{2}$/.test(savedStart)&&savedStart>=today?savedStart:today;
+ updateDeadlineDayChoice();updateStartDayChoice();}
+function updateDeadlineDayChoice(){
+ const today=isoDateFromParts(helsinkiDateParts(new Date()));
+ // Vanhentunut "tänään"-valinta siirtyy uuden päivän puolelle keskiyöllä.
+ if(!selectedDeadlineDate||selectedDeadlineDate<today)selectedDeadlineDate=today;
+ if(alarmIsEnabled())try{localStorage.setItem('kulutusvahtiDeadlineDate',selectedDeadlineDate);}catch(e){}
+ const isToday=selectedDeadlineDate===today;
+ const isTomorrow=selectedDeadlineDate===shiftIsoDate(today,1);
+ $('deadlineToday').classList.toggle('active',isToday);
+ $('deadlineToday').setAttribute('aria-pressed',String(isToday));
+ $('deadlineTomorrow').classList.toggle('active',isTomorrow);
+ $('deadlineTomorrow').setAttribute('aria-pressed',String(isTomorrow));
+ $('deadlineDay').textContent=isToday?'Valmis tänään':'Valmis huomenna';
+}
+function updateStartDayChoice(){
+ const today=isoDateFromParts(helsinkiDateParts(new Date()));
+ if(!selectedStartDate||selectedStartDate<today)selectedStartDate=today;
+ if(alarmIsEnabled())try{localStorage.setItem('kulutusvahtiStartDate',selectedStartDate);}catch(e){}
+ const isToday=selectedStartDate===today;
+ $('startToday').classList.toggle('active',isToday);
+ $('startToday').setAttribute('aria-pressed',String(isToday));
+ $('startTomorrow').classList.toggle('active',!isToday);
+ $('startTomorrow').setAttribute('aria-pressed',String(!isToday));
+ $('startDay').textContent=isToday?'Aloitus aikaisintaan tänään':'Aloitus aikaisintaan huomenna';
+}
+function getStartTime(){
+ updateStartDayChoice();
+ const [year,month,day]=selectedStartDate.split('-').map(Number);
+ const [hour,minute]=$('startTime').value.split(':').map(Number);
+ if(!year||!month||!day||!Number.isFinite(hour)||!Number.isFinite(minute))return null;
+ return helsinkiLocalToDate(year,month,day,hour,minute);}
+function getDeadline(){
+ updateDeadlineDayChoice();
+ const [year,month,day]=selectedDeadlineDate.split('-').map(Number);
+ const [hour,minute]=$('deadline').value.split(':').map(Number);
+ if(!year||!month||!day||!Number.isFinite(hour)||!Number.isFinite(minute))return null;
+ return helsinkiLocalToDate(year,month,day,hour,minute);
+}
+initializeDeadlineDate();
+// Aseta aloitusajan oletukseksi sivun avaushetki, pyöristettynä seuraavaan varttiin.
+function initializeStartTime(){
+ const now=new Date(),date=helsinkiDateParts(now),time=helsinkiTimeParts(now);
+ const today=isoDateFromParts(date);
+ let savedTime=null;
+ if(alarmIsEnabled())try{savedTime=localStorage.getItem('kulutusvahtiStartTime');}catch(e){}
+ let value=savedTime&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(savedTime)?savedTime:null;
+ if(!value){
+  let total=Number(time.hour)*60+Number(time.minute);
+  total=Math.ceil(total/15)*15;
+  if(total>=1440){total=0;if(selectedStartDate===today)selectedStartDate=shiftIsoDate(selectedStartDate,1);}
+  value=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+ }
+ $('startTime').value=value;
+ if(selectedStartDate===today){
+  const [h,m]=value.split(':').map(Number);
+  const savedDate=helsinkiLocalToDate(Number(date.year),Number(date.month),Number(date.day),h,m);
+  if(savedDate<=now){
+   let total=Math.ceil((Number(time.hour)*60+Number(time.minute))/15)*15;
+   if(total>=1440){total=0;selectedStartDate=shiftIsoDate(today,1);}
+   $('startTime').value=String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+  }
+ }
+ if(alarmIsEnabled())try{localStorage.setItem('kulutusvahtiStartTime',$('startTime').value);}catch(e){}
+ updateStartDayChoice();
+}
+initializeStartTime();
+if(alarmIsEnabled()){
+ try{
+  const savedDuration=Number(localStorage.getItem('kulutusvahtiDuration'));
+  if(Number.isInteger(savedDuration)&&savedDuration>=15&&savedDuration<=360&&savedDuration%15===0)$('duration').value=String(savedDuration); }catch(e){}
+ try{
+  const savedDeadlineTime=localStorage.getItem('kulutusvahtiDeadlineTime');
+  if(savedDeadlineTime&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(savedDeadlineTime))$('deadline').value=savedDeadlineTime;
+ }catch(e){}
+}
+function findCheapestWindow(future,minutes,startTime,deadline,maxAverage=Infinity){
+ const slots=minutes/15;
+ let best=null;
+ for(let i=0;i+slots<=future.length;i++){
+  let sum=0,valid=true;  for(let j=0;j<slots;j++){
+   if(j&&future[i+j].date.getTime()-future[i+j-1].date.getTime()!==QUARTER){valid=false;break;}
+   sum+=future[i+j].price;
+  }
+  if(!valid)continue;
+  const end=new Date(future[i+slots-1].date.getTime()+QUARTER);
+  if(future[i].date<startTime||end>deadline)continue;
+  const average=sum/slots;
+  if(average<=maxAverage+0.000001&&(!best||average<best.average))best={start:future[i].date,end,average};
+ }
+ return best;
+}
+function renderPriceChart(){
+ const chart=$('priceChart'),axis=$('priceAxis');
+ if(!availableRows.length||monthAverage===null){chart.innerHTML='<div class="note">Hintakaavioon ei ole vielä hintatietoja.</div>';axis.innerHTML='';return;}
+ const now=Math.floor(Date.now()/QUARTER)*QUARTER;
+ const rows=availableRows.filter(x=>x.date.getTime()>=now).sort((a,b)=>a.date-b.date);
+ if(!rows.length){chart.innerHTML='<div class="note">Tulevia julkaistuja varttihintoja ei ole saatavilla.</div>';axis.innerHTML='';return;}
+ const max=Math.max(10,...rows.map(x=>x.price));
+ const scaleMax=Math.ceil(max/5)*5;
+ const plotHeight=138;
+ const yFor=value=>plotHeight*(1-Math.max(0,Math.min(scaleMax,value))/scaleMax);
+ const levels=[];
+ for(let v=5;v<=scaleMax;v+=5)levels.push(v);
+ axis.innerHTML=levels.map(v=>'<span class="axis-label" style="top:'+(39+yFor(v))+'px">'+v+'</span>').join('');
+ chart.style.width=Math.max(100,rows.length*7)+'px';
+ const grid=levels.map(v=>'<div class="chart-gridline '+(v%10===0?'major':'')+'" style="bottom:'+(25+plotHeight-yFor(v))+'px"></div>').join('');
+ chart.innerHTML=grid+rows.map((x,i)=>{
+  const delta=x.price-monthAverage;  const color=Math.abs(delta)<0.0001?'var(--yellow)':delta<0?'var(--green)':'var(--red)';
+  const height=Math.max(4,(x.price/scaleMax)*plotHeight);
+  const end=new Date(x.date.getTime()+QUARTER);
+  const title=fiDateTime(x.date)+'–'+fiTime(end)+' · '+fmt(x.price)+' · '+(Math.abs(delta)<0.0001?'kuukauden keskiarvo':delta<0?'alle keskiarvon':'yli keskiarvon');
+  const p=helsinkiTimeParts(x.date);
+  const tick=p.hour==='00'&&p.minute==='00'?'<span class="chart-day-line"></span><span class="chart-tick">'+new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',day:'numeric',month:'numeric'}).format(x.date)+'<br>00.00</span>':'';
+  return '<button type="button" class="chart-column" data-index="'+i+'" aria-label="'+title.replace(/"/g,'&quot;')+'" title="'+title.replace(/"/g,'&quot;')+'"><span class="chart-bar" style="height:'+height+'px;background:'+color+'"></span>'+tick+'</button>';
+ }).join('');
+ chart.querySelectorAll('.chart-column').forEach(button=>button.addEventListener('click',()=>{
+  chart.querySelectorAll('.chart-column.selected').forEach(el=>el.classList.remove('selected'));
+  button.classList.add('selected');
+  const x=rows[Number(button.dataset.index)],end=new Date(x.date.getTime()+QUARTER),delta=x.price-monthAverage;  const comparison=Math.abs(delta)<0.0001?'sama kuin kuukauden keskiarvo':delta<0?'alle kuukauden keskiarvon':'yli kuukauden keskiarvon';
+  $('chartCaption').innerHTML='<strong>'+fiDateTime(x.date)+'–'+fiTime(end)+'</strong><br>'+fmt(x.price)+' · '+comparison+'.';
+ }));
+ $('chartCaption').textContent=rows.length+' julkaistua tulevaa varttia. Napauta pylvästä nähdäksesi tarkan hinnan ja ajankohdan.';
+}
+function renderBestWindow(){
+ window.__kulutusvahtiWindows={};
+ const alternative=$('alternativeWindow');alternative.hidden=true;alternative.innerHTML='';
+ if(monthAverage===null)return;
+ const minutes=Number($('duration').value),startTime=getStartTime(),deadline=getDeadline();
+ $('durationLabel').textContent=durationText(minutes);
+ if(!startTime||!deadline){$('bestWindow').className='result-box no-window';$('bestWindow').textContent='Valitse aloitus- ja valmistumisajat.';return;}
+ if(startTime>=deadline){$('bestWindow').className='result-box no-window';$('bestWindow').textContent='Aikaisin aloitusajan tulee olla ennen viimeistä valmistumisaikaa.';$('windowNote').textContent='Tarkista aloitus- ja valmistumisajan päivämäärät sekä kellonajat.';return;}
+ const now=Date.now();
+ const future=availableRows.filter(x=>x.date.getTime()>=now-30000).sort((a,b)=>a.date-b.date);
+ const best=findCheapestWindow(future,minutes,startTime,deadline,monthAverage);
+ const startLabel=fiDateTime(startTime),deadlineLabel=fiDateTime(deadline);
+ if(!best){
+  $('bestWindow').className='result-box no-window';
+  $('bestWindow').innerHTML='<div style="font-size:16px;font-weight:800;color:#ff858a;margin-bottom:8px">⚠ Sopivaa aikaikkunaa ei löytynyt</div><div class="note">Ennen määräaikaa '+deadlineLabel+' ei löytynyt '+durationText(minutes)+' jaksoa, jonka keskihinta olisi enintään '+fmt(monthAverage)+'. Haku päivittyy automaattisesti uusien hintojen tullessa saataville.</div>';
+  const cheapest=findCheapestWindow(future,minutes,startTime,deadline,Infinity);
+  alternative.hidden=false;
+  if(cheapest){
+   const delta=cheapest.average-monthAverage;
+   window.__kulutusvahtiWindows.alternative={start:cheapest.start.toISOString(),end:cheapest.end.toISOString(),average:cheapest.average};
+   alternative.innerHTML='<div style="font-size:15px;font-weight:800;margin-bottom:8px">Halvin mahdollinen aikaikkuna annetuissa aikarajoissa</div><small>Kuukauden keskiarvon ylittäväkin aikaikkuna näytetään, jos se on näistä vaihtoehdoista edullisin.</small><div class="result-time">Käynnistä '+fiDateTime(cheapest.start)+'</div><div class="result-time">Valmis '+fiTime(cheapest.end)+'</div><div class="result-price">'+fmt(cheapest.average)+'</div><div class="note">'+durationText(minutes)+' · '+delta.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh '+(delta>=0?'yli':'alle')+' kuukauden keskiarvon</div>'+alarmOptionMarkup('alternative');
+  }else{
+   alternative.innerHTML='<div style="font-size:15px;font-weight:800;margin-bottom:8px">Halvinta mahdollista aikaikkunaa ei löytynyt</div><div class="note">Annettujen aloitus- ja valmistumisrajojen sisällä ei ole saatavilla riittävän pitkää yhtäjaksoista hintajaksoa. Haku päivittyy, kun uusia varttihintoja julkaistaan.</div>';  }
+  $('windowNote').textContent='Molemmat haut käyttävät samaa aloitus- ja valmistumisrajaa: '+startLabel+' – '+deadlineLabel+'.';
+  renderAlarmControls();
+  return;
+ }
+ const saving=monthAverage-best.average;
+ $('bestWindow').className='result-box good-window';
+ window.__kulutusvahtiWindows.best={start:best.start.toISOString(),end:best.end.toISOString(),average:best.average};
+ $('bestWindow').innerHTML='<div style="font-size:16px;font-weight:800;color:#63e6ad;margin-bottom:8px">✓ Sopiva aikaikkuna löytyi!</div><small class="green">Halvin kuukauden keskiarvon alittava aikaikkuna</small><div class="result-time">Käynnistä '+fiDateTime(best.start)+'</div><div class="result-time">Valmis '+fiTime(best.end)+'</div><div class="result-price green">'+fmt(best.average)+'</div><div class="note">'+durationText(minutes)+' · '+saving.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alle kuukauden keskiarvon</div>'+alarmOptionMarkup('best');
+ // Vertaa vain täsmälleen 15 minuuttia myöhemmin alkavaa aikaikkunaa.
+ // Sen valmistumisaika saa siirtyä vastaavasti 15 minuuttia myöhemmäksi.
+ const extendedStart=new Date(best.start.getTime()+QUARTER);
+ const extendedEnd=new Date(best.end.getTime()+QUARTER); const extended=findCheapestWindow(future,minutes,extendedStart,extendedEnd,monthAverage);
+ if(extended&&extended.start.getTime()===extendedStart.getTime()&&extended.average<best.average-0.000001){
+  window.__kulutusvahtiWindows.extended={start:extended.start.toISOString(),end:extended.end.toISOString(),average:extended.average};
+  $('bestWindow').innerHTML+='<div style="margin-top:16px;padding-top:14px;border-top:1px solid #426b5e"><small class="green">💡 15 minuutin joustolla vielä edullisempi</small><div class="result-time">Käynnistä '+fiDateTime(extended.start)+'</div><div class="result-time">Valmis '+fiTime(extended.end)+'</div><div class="result-price green">'+fmt(extended.average)+'</div><div class="note">'+durationText(minutes)+' · '+(best.average-extended.average).toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt/kWh alkuperäistä aikaikkunaa halvempi</div>'+alarmOptionMarkup('extended')+'</div>';
+ }
+ $('windowNote').textContent='Aikaikkunan tulee alkaa aikaisintaan '+startLabel+' ja valmistua viimeistään '+deadlineLabel+'. Vihreä lisäehdotus sallii valmistumisen 15 minuuttia myöhemmin, jos se on edullisempi.';
+ renderAlarmControls();
+}
+
+function refreshExpiredAlarmWindow(){
+ const state=readAlarmState();
+ if(!state.enabled||!state.window)return;
+ const oldEnd=new Date(state.window.end).getTime();
+ if(!Number.isFinite(oldEnd)||oldEnd>Date.now())return;
+ const choices=window.__kulutusvahtiWindows||{};
+ const sameChoice=choices[state.window.key];
+ const replacement=sameChoice||choices.best||choices.alternative;
+ if(replacement&&new Date(replacement.end).getTime()>Date.now()){
+  const key=sameChoice?state.window.key:(choices.best?'best':'alternative');
+  state.window={key,...replacement};
+  saveAlarmState(state);
+  renderAlarmControls();
+  syncAlarmToNative(state);
+  $('message').textContent='Aiempi hälytysaikaikkuna oli jo mennyt. Hälytys siirrettiin uuteen aikaikkunaan.';
+ }else{
+  state.enabled=false;
+  state.window=null;  saveAlarmState(state);
+  renderAlarmControls();
+  syncAlarmToNative(state);
+  $('message').textContent='Aiempi hälytysaikaikkuna oli jo mennyt, eikä uutta sopivaa aikaikkunaa löytynyt. Hälytys poistettiin käytöstä.';
+ }
+}
+
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-alarm-option]');
+ if(!button)return;
+ const key=button.dataset.alarmOption,windowData=window.__kulutusvahtiWindows[key];
+ if(!windowData){$('message').textContent='Aikaikkuna ei ole enää saatavilla. Päivitä hinta ja valitse uudelleen.';return;}
+ const state=readAlarmState();state.window={key,...windowData};saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);
+});$('alarmEnabled').addEventListener('change',event=>{
+ const state=readAlarmState();
+ state.enabled=event.target.checked&&!!state.window;
+ if(!state.enabled){state.window=null;clearOptimizerSettings();}
+ saveAlarmState(state);
+ if(state.enabled)persistOptimizerSettings();
+ renderAlarmControls();syncAlarmToNative(state);
+});
+document.querySelectorAll('[data-alarm-lead]').forEach(button=>button.addEventListener('click',()=>{const state=readAlarmState();state.leadMinutes=Number(button.dataset.alarmLead);saveAlarmState(state);renderAlarmControls();syncAlarmToNative(state);}));
+renderAlarmControls();
+// Lähetä myös aiemmin tallennetut hälytys- ja aikaikkuna-asetukset natiiville
+// heti sivun käynnistyessä. Muuten iPhone/Watch saa tiedot vasta käyttäjän
+// seuraavan asetustoiminnon yhteydessä.
+syncAlarmToNative(readAlarmState());
+$('duration').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
+$('startTime').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
+$('deadline').addEventListener('input',()=>{persistOptimizerSettings();renderBestWindow();});
+$('startToday').addEventListener('click',()=>{
+ selectedStartDate=isoDateFromParts(helsinkiDateParts(new Date()));
+ updateStartDayChoice();persistOptimizerSettings();renderBestWindow();
+});
+$('startTomorrow').addEventListener('click',()=>{
+ selectedStartDate=shiftIsoDate(isoDateFromParts(helsinkiDateParts(new Date())),1);
+ updateStartDayChoice();persistOptimizerSettings();renderBestWindow();
+});
+$('deadlineToday').addEventListener('click',()=>{ selectedDeadlineDate=isoDateFromParts(helsinkiDateParts(new Date()));
+ updateDeadlineDayChoice();persistOptimizerSettings();renderBestWindow();
+});
+$('deadlineTomorrow').addEventListener('click',()=>{
+ selectedDeadlineDate=shiftIsoDate(isoDateFromParts(helsinkiDateParts(new Date())),1);
+ updateDeadlineDayChoice();persistOptimizerSettings();renderBestWindow();
+});
+// Päivitä päivävalinta keskiyöllä myös sovelluksen ollessa auki.
+setInterval(()=>{if(document.visibilityState==='visible'){updateDeadlineDayChoice();updateStartDayChoice();renderBestWindow();refreshExpiredAlarmWindow();}},30000);
+function showView(viewId){document.querySelectorAll('.view').forEach(v=>{const active=v.id===viewId;v.hidden=!active;v.style.display=active?'block':'none';});document.querySelectorAll('.app-nav button').forEach(b=>{const active=b.dataset.view===viewId;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);}document.querySelectorAll('.app-nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));function getUsageTipTarget(){
+ const enabled=$('customTipTargetEnabled').checked;
+ const entered=Number($('customTipTarget').value);
+ return enabled&&Number.isFinite(entered)&&entered>=0?entered:monthAverage;
+}
+function tipAverageDifference(average){
+ const diff=average-monthAverage;
+ if(Math.round(Math.abs(diff)*100)===0)return 'Sama kuin kuukauden keskihinta';
+ return fmt(Math.abs(diff))+(diff<0?' alle kuukauden keskihinnan':' yli kuukauden keskihinnan');
+}
+function renderUsageTips(){
+ const target=$('usageTips');
+ if(!target||monthAverage===null)return;
+ const enabled=$('customTipTargetEnabled').checked;
+ const input=$('customTipTarget');
+ if(!enabled)input.value=monthAverage.toFixed(2);
+ else if(!input.value)input.value=monthAverage.toFixed(2);
+ const entered=Number(input.value);
+ const targetPrice=enabled&&Number.isFinite(entered)&&entered>=0?entered:monthAverage;
+ $('tipTargetDescription').textContent=enabled
+  ?'Oma tavoitehinta: '+fmt(targetPrice)+'. Kuukauden keskiarvo: '+fmt(monthAverage)+'.'
+  :'Kuukauden keskihinta ja käytössä oleva tavoitehinta: '+fmt(monthAverage)+'.';
+ if(!availableRows.length){
+  target.innerHTML='<div class="tip-tile"><div class="note">Tulevia julkaistuja varttihintoja ei ole vielä saatavilla.</div></div>';
+  return;
+ }
+ const now=Date.now();
+ const future=availableRows.filter(x=>x.date.getTime()>=now).sort((a,b)=>a.date-b.date);
+ const windows=[];
+ let current=null,previous=null;
+ for(const row of future){
+  const eligible=row.price<=targetPrice+0.000001;
+  const continuous=previous&&row.date.getTime()-previous.date.getTime()===QUARTER;
+  if(!eligible||!continuous){
+   if(current){current.end=new Date(previous.date.getTime()+QUARTER);current.average=current.sum/current.count;windows.push(current);current=null;}
+  }
+  if(eligible){
+   if(!current)current={start:row.date,sum:0,count:0};
+   current.sum+=row.price;current.count++;
+  }
+  previous=row;
+ }
+ if(current&&previous){current.end=new Date(previous.date.getTime()+QUARTER);current.average=current.sum/current.count;windows.push(current);}
+ if(!windows.length){
+  target.innerHTML='<div class="tip-tile"><strong>Ei sopivia aikaikkunoita</strong><p class="note">Tiedossa olevissa tulevissa varttihinnoissa ei ole yhtenäistä jaksoa, jonka jokaisen vartin hinta olisi enintään tavoitehinta.</p></div>';
+  return;
+ }
+ target.innerHTML=windows.map((item,index)=>'<div class="tip-tile"><small>Sopiva aikaikkuna '+(index+1)+'</small><div class="tip-time green">'+fiDateTime(item.start)+'–'+fiTime(item.end)+'</div><div class="tip-price">Keskihinta '+fmt(item.average)+'</div><div class="'+(Math.round((item.average-monthAverage)*100)===0?'note':item.average<monthAverage?'green':'red')+'">'+tipAverageDifference(item.average)+'</div><div class="note">'+durationText(item.count*15)+' · '+item.count+' varttia</div></div>').join('');
+}
+
+$('customTipTargetEnabled').addEventListener('change',()=>{const enabled=$('customTipTargetEnabled').checked;$('customTipTarget').disabled=!enabled;if(enabled&&!$('customTipTarget').value&&monthAverage!==null)$('customTipTarget').value=monthAverage.toFixed(2);try{localStorage.setItem('kulutusvahtiCustomTipTargetEnabled',String(enabled));if(enabled)localStorage.setItem('kulutusvahtiCustomTipTarget',$('customTipTarget').value);}catch(e){}renderUsageTips();});
+$('customTipTarget').addEventListener('input',()=>{try{localStorage.setItem('kulutusvahtiCustomTipTarget',$('customTipTarget').value);}catch(e){}renderUsageTips();});
 try{
- const base="https://www.gstatic.com/firebasejs/13.5.1/";
- const [appSDK,authSDK,dbSDK]=await Promise.all([
-   import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-database.js")
- ]);
- const app=appSDK.initializeApp(config),auth=authSDK.getAuth(app),db=dbSDK.getDatabase(app);
- authSDK.onAuthStateChanged(auth,user=>{
-   unsubscribe();
-   if(user&&user.uid!=="3kGyZ792QVTUANmNJPeYmF7uyTB3"){
-     ui.showAuth(null);
-     authSDK.signOut(auth).catch(()=>{});
-     ui.message("Tällä tunnuksella ei ole lukualuetta. Käytä lukijan tunnusta.",true);
-     byId("login-button").disabled=false;
-     return;
-   }
-   ui.showAuth(user);
-   byId("login-button").disabled=false;byId("logout-button").disabled=false;
-   if(!user)return;
-   ui.message("");
-   const version=generation;
-   stopConnection=dbSDK.onValue(dbSDK.ref(db,".info/connected"),s=>{
-     if(generation===version)ui.setConnection(s.val()===true);
-   });
-   stopData=dbSDK.onValue(dbSDK.ref(db,"thermia/latest"),s=>{
-     if(generation===version)ui.receive(s.val());
-   },e=>{
-     if(generation===version)ui.setError("Mittauksia ei saatu luettua. Tarkista Firebase-käyttöoikeudet.");
-     console.warn("Thermia database:",e.code);
-   });
- },e=>{ui.showAuth(null);ui.message("Kirjautumistilan tarkistus epäonnistui.",true);console.warn(e.code);});
- ui.message("Käytä Firebase-lukijan tunnusta.");
- byId("login-form").addEventListener("submit",async e=>{
-   e.preventDefault();
-   const btn=byId("login-button"),email=byId("login-email").value.trim(),password=byId("login-password").value;
-   if(!email||!password)return;
-   btn.disabled=true;ui.message("Kirjaudutaan…");
-   try{
-     await authSDK.signInWithEmailAndPassword(auth,email,password);
-     byId("login-password").value="";
-   }catch(e){ui.message(errorText(e),true);byId("login-password").value="";}
-   finally{btn.disabled=false;}
- });
- byId("logout-button").addEventListener("click",async()=>{
-   byId("logout-button").disabled=true;
-   // Clear readings immediately, before the asynchronous sign-out completes.
-   unsubscribe();ui.showAuth(null);byId("login-button").disabled=true;
-   try{await authSDK.signOut(auth);ui.message("Kirjauduttu ulos.");}
-   catch(e){ui.message("Uloskirjautuminen ei onnistunut. Lataa sivu uudelleen.",true);byId("retry-button").hidden=false;}
- });
-}catch(e){
- ui.showAuth(null);ui.message("Firebase-yhteys ei käynnistynyt. Tarkista internet-yhteys ja lataa sivu uudelleen.",true);
- byId("retry-button").hidden=false;
- console.warn("Thermia Firebase startup:",e&&e.code||e&&e.name);
+ const enabled=localStorage.getItem('kulutusvahtiCustomTipTargetEnabled')==='true';
+ const saved=localStorage.getItem('kulutusvahtiCustomTipTarget');
+ $('customTipTargetEnabled').checked=enabled;
+ $('customTipTarget').disabled=!enabled; if(saved!==null&&saved!=='')$('customTipTarget').value=saved;
+}catch(e){}
+async function load(){
+ if(loading)return;
+ loading=true;
+ $('refresh').disabled=true;
+ $('message').textContent='Haetaan uusinta hintasyötettä…';
+ try{
+  const now=helsinkiParts(),year=Number(now.year),month=now.month,today=now.year+'-'+month+'-'+now.day;
+  // Päiväarkistot täydentävät kuukauden keskiarvoa; rolling latest tuo mukaan myös huomisen hinnat.
+  const dayCount=new Date(Date.UTC(year,Number(month),0)).getUTCDate();
+  const dates=Array.from({length:dayCount},(_,i)=>year+'-'+month+'-'+String(i+1).padStart(2,'0')).filter(d=>d<=today);
+  const [latestData,...archiveResults]=await Promise.all([
+   getJson(BASE+'latest.json'),
+   ...dates.map(d=>getArchiveData(d,today).catch(()=>null))
+  ]);
+  const latestRows=extractRows(latestData);
+  if(!latestRows.length)throw Error('Uusin hintasyöte ei sisältänyt hintoja.');
+  const seen=new Map();
+  // Arkisto ensin, uusin syöte viimeiseksi: mahdolliset päivittyneet rivit voittavat.
+  for(const data of archiveResults)for(const row of extractRows(data)){
+   const d=new Date(row.mtu_start),p=priceOf(row);
+   if(Number.isFinite(d.getTime())&&p!==null)seen.set(d.toISOString(),{date:d,price:p});
+  }
+  for(const row of latestRows){
+   const d=new Date(row.mtu_start),p=priceOf(row);
+   if(Number.isFinite(d.getTime())&&p!==null)seen.set(d.toISOString(),{date:d,price:p});
+  }
+  const all=[...seen.values()].sort((a,b)=>a.date-b.date);
+  const monthRows=all.filter(x=>monthKey(x.date)===year+'-'+month);
+  if(!monthRows.length)throw Error('Tämän kuun hintatietoja ei löytynyt.');
+  const nowMs=Date.now(),currentStart=Math.floor(nowMs/QUARTER)*QUARTER;  const current=all.find(x=>x.date.getTime()===currentStart);
+  const past=all.filter(x=>x.date.getTime()<=nowMs).sort((a,b)=>b.date-a.date);
+  const chosen=current||past[0];
+  if(!chosen)throw Error('Voimassa olevaa tai aiempaa varttihintaa ei löytynyt.');
+  const avg=monthRows.reduce((s,x)=>s+x.price,0)/monthRows.length,diff=chosen.price-avg;
+  availableRows=all;monthAverage=avg;renderPriceChart();renderBestWindow();renderUsageTips();refreshExpiredAlarmWindow();
+  window.dispatchEvent(new Event('kulutusvahtiPricesUpdated'));
+  const below=Math.abs(diff)<0.0001;
+  $('current').innerHTML=fmt(chosen.price)+' <span class="unit">sis. ALV</span>';
+  $('average').textContent=fmt(avg);  $('difference').textContent=(diff>0?'+':'')+diff.toLocaleString('fi-FI',{minimumFractionDigits:2,maximumFractionDigits:2})+' snt';
+  $('difference').className=diff<0?'green':diff>0?'red':'neutral';
+  $('status').innerHTML='<span class="dot" style="background:'+(below?'var(--yellow)':diff<0?'var(--green)':'var(--red)')+'"></span><span class="'+(below?'neutral':diff<0?'green':'red')+'">'+(below?'Lähellä kuukauden keskiarvoa':diff<0?'Alle kuukauden keskiarvon':'Yli kuukauden keskiarvon')+'</span>';
+  const isCurrent=!!current;
+  $('period').textContent=(isCurrent?'Voimassa oleva vartti: ':'Viimeisin saatavilla oleva vartti: ')+new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',dateStyle:'short',timeStyle:'short'}).format(chosen.date)+'–'+fiTime(new Date(chosen.date.getTime()+QUARTER))+' · sis. ALV 25,5 %';
+  const fetchedAt=new Date();
+  const generated=latestData.generated_at?new Date(latestData.generated_at):null;
+  const sourceText=generated&&Number.isFinite(generated.getTime())?' · lähde '+new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',dateStyle:'short',timeStyle:'short'}).format(generated):'';
+  const stale=generated&&Number.isFinite(generated.getTime())&&(fetchedAt-generated)>2*60*60*1000;
+  $('updated').textContent='Haettu '+new Intl.DateTimeFormat('fi-FI',{timeZone:'Europe/Helsinki',timeStyle:'short'}).format(fetchedAt)+sourceText;
+  $('count').textContent=monthRows.length+' varttia';
+  $('message').textContent=stale?'Huomio: hintalähteen aineisto on yli 2 tuntia vanhaa. Uusimmat julkaistut hinnat eivät välttämättä vielä näy.':'';
+ }catch(e){
+  $('message').textContent='Hintojen päivitys epäonnistui: '+e.message+' Näytössä voi olla aiemmin haettu tieto.';
+ }finally{
+  loading=false;
+  $('refresh').disabled=false;
+ }
 }
+$('refresh').addEventListener('click',load);
+load();
+setInterval(()=>{if(document.visibilityState==='visible')load();},300000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load();});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
-</body>
-</html>
+
+<!-- Firebase-lukija selaimelle. Oma script-lohko: ei muuta sovelluksen muuta JavaScriptiä. -->
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const native = window.webkit?.messageHandlers;
+  const isNative = !!(native?.cozifyReady || native?.kulutusvahtiAlarm);
+  // Suora lähiverkkotesti ei kuulu normaaliin käyttöön.
+  for (const id of ['cozifyBrowserTest', 'cozifyBrowserTestResult']) {
+    const el = byId(id);
+    if (el) el.style.display = 'none';
+  }
+  if (isNative) return;
+
+  const config = {
+    apiKey: "AIzaSyAjizg1HnUfsh0M3cXdcTUIQltE86l8qt4",
+    authDomain: "kulutusvahti-839e4.firebaseapp.com",
+    databaseURL: "https://kulutusvahti-839e4-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "kulutusvahti-839e4",
+    storageBucket: "kulutusvahti-839e4.firebasestorage.app",
+    messagingSenderId: "548499793361",
+    appId: "1:548499793361:web:5a34e1cecc81a2c4922cf0"
+  };
+  const sdkBase = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const staleAfter = 60000;
+  let lastUpdated = 0;
+  let listeningError = false;
+  let firstReadingTimer;
+
+  function status(message, color) {
+    const el = byId('cozifyStatus');
+    if (!el) return;
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = 'var(--' + color + ')';
+    const label = document.createElement('span');
+    if (color === 'green' || color === 'red') label.className = color;
+    label.textContent = message;
+    el.replaceChildren(dot, label);
+  }
+
+  function isStale(timestamp) {
+    return Date.now() - timestamp > staleAfter;
+  }
+
+  function setTimestamp(timestamp, stale) {
+    const el = byId('cozifyUpdated');
+    if (!el) return;
+    const options = {timeZone: 'Europe/Helsinki', hour: '2-digit', minute: '2-digit', second: '2-digit'};
+    if (stale) Object.assign(options, {day: 'numeric', month: 'numeric', year: 'numeric'});
+    el.textContent = new Intl.DateTimeFormat('fi-FI', options).format(new Date(timestamp));
+  }
+
+  function refreshAge() {
+    if (!lastUpdated || listeningError || !isStale(lastUpdated)) return;
+    status('Mittaritieto vanhentunut – avaa iPhone-sovellus', 'yellow');
+    setTimestamp(lastUpdated, true);
+    const day = date => new Intl.DateTimeFormat('fi-FI', {
+      timeZone: 'Europe/Helsinki', dateStyle: 'short'
+    }).format(date);
+    if (day(new Date(lastUpdated)) !== day(new Date())) {
+      const daily = byId('cozifyDaily');
+      if (daily) daily.textContent = '– kWh';
+    }
+  }
+
+  function fail(message, error) {
+    clearTimeout(firstReadingTimer);
+    listeningError = true;
+    status(message, 'red');
+    console.error('COZIFY FIREBASE:', error);
+  }
+
+  function received(snapshot) {
+    try {
+      clearTimeout(firstReadingTimer);
+      const data = snapshot.val();
+      if (!data) {
+        listeningError = true;
+        status('Pilvessä ei vielä ole mittaritietoja', 'yellow');
+        return;
+      }
+      const {power, energy, updatedAt} = data;
+      if (![power, energy, updatedAt].every(Number.isFinite) || energy < 0 ||
+          updatedAt <= 0 || updatedAt > Date.now() + staleAfter) {
+        throw new Error('Virheelliset mittariarvot tai aikaleima');
+      }
+      if (!isStale(updatedAt)) {
+        const result = JSON.parse(window.updateCozifyMeter({power, energy, updatedAt}));
+        if (!result.ok) throw new Error(result.error || 'Näyttöpäivitys epäonnistui');
+        setTimestamp(updatedAt, false);
+        status('Pilviyhteys toimii', 'green');
+      } else {
+        // Vanhasta lukemasta ei muodosteta uuden päivän kulutuksen vertailutasoa.
+        byId('cozifyPower').textContent = Math.round(power).toLocaleString('fi-FI') + ' W';
+        byId('cozifyEnergy').textContent = energy.toLocaleString('fi-FI', {
+          minimumFractionDigits: 3, maximumFractionDigits: 3
+        }) + ' kWh';
+        byId('cozifyDaily').textContent = '– kWh';
+        setTimestamp(updatedAt, true);
+        status('Mittaritieto vanhentunut – avaa iPhone-sovellus', 'yellow');
+      }
+      lastUpdated = updatedAt;
+      listeningError = false;
+    } catch (error) {
+      fail('Pilven mittaritietojen näyttö epäonnistui', error);
+    }
+  }
+
+  function loadSDK(file) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => {
+        script.remove();
+        reject(new Error('SDK:n lataus aikakatkaistiin: ' + file));
+      }, 12000);
+      script.src = sdkBase + file;
+      script.async = true;
+      script.onload = () => { clearTimeout(timer); resolve(); };
+      script.onerror = () => {
+        clearTimeout(timer);
+        script.remove();
+        reject(new Error('SDK:n lataus epäonnistui: ' + file));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  async function connect() {
+    try {
+      if (typeof window.updateCozifyMeter !== 'function') {
+        throw new Error('Mittaritietojen vastaanotin puuttuu');
+      }
+      status('Muodostetaan pilviyhteyttä…', 'yellow');
+      await loadSDK('firebase-app-compat.js');
+      await loadSDK('firebase-auth-compat.js');
+      await loadSDK('firebase-database-compat.js');
+      const app = window.firebase.initializeApp(config, 'kulutusvahti-browser-meter');
+      firstReadingTimer = setTimeout(() => {
+        status('Pilviyhteys viipyy – tarkista yhteys ja avaa iPhone-sovellus', 'yellow');
+      }, 15000);
+      clearTimeout(firstReadingTimer);
+      const auth = app.auth();
+      const ref = app.database().ref('meters/latest');
+      const panel = document.createElement('div');
+      panel.className = 'note';
+      panel.innerHTML = '<form><p>Kirjaudu nähdäksesi mittaritiedot.</p><label>Sähköposti <input type="email" autocomplete="username" required></label><br><label>Salasana <input type="password" autocomplete="current-password" required></label><br><button type="submit">Kirjaudu</button></form><button type="button" hidden>Kirjaudu ulos</button><p role="status"></p>';
+      byId('cozifyStatus').after(panel);
+      const form = panel.querySelector('form');
+      const email = panel.querySelector('input[type=email]');
+      const password = panel.querySelector('input[type=password]');
+      const logout = panel.querySelector('button[type=button]');
+      const message = panel.querySelector('p[role=status]');
+      const submit = form.querySelector('button');
+      const allowed = 'yKagxrKevoNE5Mcbr1l5ykp1XfF2';
+      let generation = 0;
+      function clearMeter() {
+        ref.off('value');
+        clearTimeout(firstReadingTimer);
+        lastUpdated = 0;
+        listeningError = true;
+        for (const id of ['cozifyPower','cozifyEnergy','cozifyDaily','cozifyUpdated']) {
+          const el = byId(id);
+          if (el) el.textContent = '–';
+        }
+      }
+      await auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL);
+      auth.onAuthStateChanged(user => {
+        const current = ++generation;
+        clearMeter();
+        const approved = !!user && !user.isAnonymous && user.uid === allowed;
+        form.hidden = approved;
+        logout.hidden = !approved;
+        if (!approved) {
+          status('Kirjaudu nähdäksesi mittaritiedot', 'yellow');
+          if (user && !user.isAnonymous) message.textContent = 'Tällä tunnuksella ei ole käyttöoikeutta.';
+          return;
+        }
+        message.textContent = '';
+        listeningError = false;
+        status('Muodostetaan pilviyhteyttä…', 'yellow');
+        firstReadingTimer = setTimeout(() => status('Pilviyhteys viipyy', 'yellow'), 15000);
+        ref.on('value', snapshot => {
+          if (generation === current && auth.currentUser?.uid === allowed) received(snapshot);
+        }, error => {
+          if (generation === current) fail('Pilven mittaritietojen luku epäonnistui', error);
+        });
+      }, error => fail('Kirjautumisen tarkistus epäonnistui', error));
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        message.textContent = 'Kirjaudutaan…';
+        try {
+          const result = await auth.signInWithEmailAndPassword(email.value.trim(), password.value);
+          if (result.user.uid !== allowed) {
+            await auth.signOut();
+            message.textContent = 'Tällä tunnuksella ei ole käyttöoikeutta.';
+          } else message.textContent = '';
+        } catch (error) {
+          message.textContent = 'Kirjautuminen epäonnistui. Tarkista tunnus ja salasana.';
+        } finally {
+          password.value = '';
+          submit.disabled = false;
+        }
+      });
+      logout.addEventListener('click', async () => {
+        try { await auth.signOut(); message.textContent = ''; }
+        catch (error) { message.textContent = 'Uloskirjautuminen epäonnistui.'; }
+      });
+    } catch (error) {
+      fail('Pilviyhteys ei onnistunut', error);
+    }
+  }
+
+  // Ei odoteta Firebasea pääskriptissä eikä estetä sivun muuta käyttöä.
+  setInterval(refreshAge, 5000);
+  document.addEventListener('visibilitychange', refreshAge);
+  connect();
+})();
+</script>
+
+<!-- Hintahälytysten asetukset ja ennuste. Erillinen nykyisestä ajastimesta. -->
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const form = byId('priceAlertForm');
+  if (!form) return;
+  const key = 'kulutusvahtiPriceAlertsV1';
+  const defaultSettings = {lowEnabled:false, low:3, highEnabled:false, high:20, leadMinutes:15};
+  const quarter = 900000;
+  const allowedLeads = [0,15,30,60];
+  const lowEnabled = byId('priceAlertLowEnabled');
+  const highEnabled = byId('priceAlertHighEnabled');
+  const lowInput = byId('priceAlertLow');
+  const highInput = byId('priceAlertHigh');
+  const leadInput = byId('priceAlertLead');
+  const saveStatus = byId('priceAlertSaveStatus');
+  const preview = byId('priceAlertPreview');
+
+  function validThreshold(value) {
+    return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 100000;
+  }
+
+  function readSettings() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(key));
+      if (!raw || typeof raw !== 'object') return {...defaultSettings};
+      const next = {
+        lowEnabled:raw.lowEnabled === true,
+        low:validThreshold(raw.low) ? raw.low : defaultSettings.low,
+        highEnabled:raw.highEnabled === true,
+        high:validThreshold(raw.high) ? raw.high : defaultSettings.high,
+        leadMinutes:allowedLeads.includes(raw.leadMinutes) ? raw.leadMinutes : defaultSettings.leadMinutes
+      };
+      if (next.lowEnabled && next.highEnabled && next.low >= next.high) {
+        next.lowEnabled = false;
+        next.highEnabled = false;
+      }
+      return next;
+    } catch (error) {
+      return {...defaultSettings};
+    }
+  }
+
+  const numberFormat = new Intl.NumberFormat('fi-FI', {useGrouping:false,maximumFractionDigits:2});
+  const timeFormat = new Intl.DateTimeFormat('fi-FI', {
+    timeZone:'Europe/Helsinki', day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'
+  });
+  const price = value => numberFormat.format(value) + ' snt/kWh';
+  const time = timestamp => timeFormat.format(new Date(timestamp));
+  let saved = readSettings();
+  let lastPreview = '';
+
+  function parseThreshold(text) {
+    const normalized = text.trim().replace(/\u2212/g, '-').replace(',', '.');
+    if (!/^[+-]?(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(normalized)) return null;
+    const value = Number(normalized);
+    return validThreshold(value) ? value : null;
+  }
+
+  function syncFields() {
+    lowEnabled.checked = saved.lowEnabled;
+    highEnabled.checked = saved.highEnabled;
+    lowInput.value = numberFormat.format(saved.low);
+    highInput.value = numberFormat.format(saved.high);
+    leadInput.value = String(saved.leadMinutes);
+    syncDisabled();
+  }
+
+  function syncDisabled() {
+    lowInput.disabled = !lowEnabled.checked;
+    highInput.disabled = !highEnabled.checked;
+  }
+
+  function message(text, isError=false) {
+    saveStatus.textContent = text;
+    saveStatus.className = 'price-alert-status note' + (isError ? ' red' : '');
+  }
+
+  // Hälytys vain rajan ylitys-/alitushetkellä, ei jokaisella vartilla.
+  // Tuntemattoman tai puuttuvan edellisen vartin perusteella ei päätellä rajanylitystä.
+  function findCrossings(rows, now, settings) {
+    const byTime = new Map();
+    for (const row of rows) {
+      const ts = row.date instanceof Date ? row.date.getTime() : NaN;
+      if (Number.isFinite(ts) && Number.isFinite(row.price)) byTime.set(ts,row.price);
+    }
+    const starts = [...byTime.keys()].filter(ts => ts > now).sort((a,b) => a-b);
+    const result = [];
+    for (const ts of starts) {
+      if (!byTime.has(ts-quarter)) continue;
+      const previous = byTime.get(ts-quarter);
+      const current = byTime.get(ts);
+      const kind = settings.lowEnabled && previous >= settings.low && current < settings.low
+        ? 'low'
+        : settings.highEnabled && previous <= settings.high && current > settings.high
+          ? 'high' : null;
+      if (!kind) continue;
+      const threshold = kind === 'low' ? settings.low : settings.high;
+      const inside = value => kind === 'low' ? value < threshold : value > threshold;
+      let end = ts + quarter;
+      while (byTime.has(end) && inside(byTime.get(end))) end += quarter;
+      result.push({kind,start:ts,end,price:current,
+        notificationAt:Math.max(now,ts-settings.leadMinutes*60000),
+        leadElapsed:ts-settings.leadMinutes*60000 <= now});
+    }
+    return result;
+  }
+
+  function previewLines(rows, now, settings) {
+    if (!settings.lowEnabled && !settings.highEnabled) return [{
+      title:'Hintahälytykset pois käytöstä', detail:'Valitse haluamasi hälytys ja tallenna asetukset.', color:'secondary'
+    }];
+    const crossings = findCrossings(rows,now,settings);
+    return ['low','high'].filter(kind=>settings[kind+'Enabled']).map(kind=>{
+      const title = kind === 'low' ? 'Halpa sähkö' : 'Kallis sähkö';
+      const color = kind === 'low' ? 'green' : 'red';
+      const next = crossings.find(event=>event.kind===kind);
+      const threshold = settings[kind];
+      if (!next) return {title,color,detail: rows.length
+        ? 'Julkaistuissa tulevissa hinnoissa ei ole tiedossa uutta ' + (kind==='low'?'alitusta.':'ylitystä.')
+        : 'Odotetaan hintatietoja…'};
+      return {title,color,detail:time(next.start)+' – '+time(next.end)+' · '+price(next.price)+' jakson alussa',
+        notice:next.leadElapsed ? 'Ennakkoaika on jo alkanut.' : 'Suunniteltu ilmoitusaika '+time(next.notificationAt)};
+    });
+  }
+
+  let lastNativePlan = '';
+  function renderPreview() {
+    const rows = typeof availableRows !== 'undefined' && Array.isArray(availableRows) ? availableRows : [];
+    const now = Date.now();
+    const bridge = window.webkit?.messageHandlers?.kulutusvahtiPriceAlerts;
+    if (bridge) {
+      const plan = JSON.stringify({
+        version:1, lowEnabled:saved.lowEnabled, highEnabled:saved.highEnabled,
+        leadMinutes:saved.leadMinutes,
+        pricesAvailable:rows.some(row => row.date instanceof Date && row.date.getTime() >= now-900000 && Number.isFinite(row.price)),
+        events:findCrossings(rows,now,saved).map(event=>({
+          kind:event.kind,start:event.start,price:event.price,threshold:saved[event.kind]
+        }))
+      });
+      if (plan !== lastNativePlan) {
+        try { bridge.postMessage(plan); lastNativePlan = plan; }
+        catch (error) { console.warn('Hintahälytysten lähetys epäonnistui',error); }
+      }
+    }
+    const items = previewLines(rows,now,saved);
+    // Ei toisteta samaa aria-live-ilmoitusta ajastimen joka kierroksella.
+    const fingerprint = JSON.stringify(items);
+    if (fingerprint === lastPreview) return;
+    lastPreview = fingerprint;
+    preview.replaceChildren();
+    for (const item of items) {
+      const box = document.createElement('div');
+      box.className = 'price-alert-result';
+      const title = document.createElement('strong');
+      title.className = item.color === 'secondary' ? 'note' : item.color;
+      title.textContent = item.title;
+      const detail = document.createElement('div');
+      detail.textContent = item.detail;
+      box.append(title,detail);
+      if (item.notice) {
+        const note = document.createElement('p');
+        note.className = 'note';
+        note.textContent = item.notice;
+        box.append(note);
+      }
+      preview.append(box);
+    }
+  }
+
+  function dirty() {
+    syncDisabled();
+    message('Tallentamattomia muutoksia.');
+  }
+
+  form.addEventListener('input',dirty);
+  form.addEventListener('change',dirty);
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const low = lowEnabled.checked ? parseThreshold(lowInput.value) : saved.low;
+    const high = highEnabled.checked ? parseThreshold(highInput.value) : saved.high;
+    const leadMinutes = Number(leadInput.value);
+    if (low === null || high === null || !allowedLeads.includes(leadMinutes)) {
+      message('Syötä kelvollinen hintaraja (enintään kaksi desimaalia).',true);
+      return;
+    }
+    if (lowEnabled.checked && highEnabled.checked && low >= high) {
+      message('Halvan sähkön rajan täytyy olla pienempi kuin kalliin sähkön raja.',true);
+      return;
+    }
+    const next = {lowEnabled:lowEnabled.checked,low,highEnabled:highEnabled.checked,high,leadMinutes};
+    try {
+      localStorage.setItem(key,JSON.stringify(next));
+    } catch (error) {
+      message('Asetusten tallennus ei onnistunut tällä laitteella.',true);
+      return;
+    }
+    saved = next;
+    syncFields();
+    message('Asetukset tallennettu tähän laitteeseen.');
+    renderPreview();
+  });
+
+  syncFields();
+  renderPreview();
+  window.addEventListener('kulutusvahtiPricesUpdated',renderPreview);
+  document.addEventListener('visibilitychange',()=>{
+    if (document.visibilityState==='visible') renderPreview();
+  });
+  setInterval(renderPreview,30000);
+})();
+</script>
+</body></html>
